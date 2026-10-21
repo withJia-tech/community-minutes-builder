@@ -58,6 +58,22 @@ jobs:
             fi
           done
 
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and a browser
+        run: |
+          python -m pip install -r requirements-dev.txt playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Drive the live demo in a browser
+        env:
+          REQUIRE_DEMO: '1'
+        run: python -m pytest tests/test_demo.py -v
+
   plugin-validation:
     runs-on: ubuntu-latest
     steps:
