@@ -22,8 +22,16 @@ release commit. Record a URL or command output for each check.
 - [ ] Get a human review of the release commit and run all release tests again.
 - [ ] Rebuild the generic version with `python tools/build_portable.py`
       after any change to the skill or its version; CI fails until you do.
+- [ ] Record the reconciliation numbers from `python tools/eval_reconcile.py`
+      (CI fails below 100% recall with anchors or on any false alert).
+- [ ] Run the agent evals on a machine with Claude Code's sandbox backend, as
+      described in `research/agent-eval.md`, with a cost cap, and record the
+      scores with and without the plugin. CI does not run them.
+- [ ] Confirm the `demo` CI job is green, and after merging confirm the
+      published demo loads. GitHub Pages must be enabled once: Settings →
+      Pages → Source: GitHub Actions.
 - [ ] Tag `v<version>` on that **verified** commit, where `<version>` is the
       version in `plugins/ccc-minutes-builder/.claude-plugin/plugin.json`
-      (currently 0.3.0), and publish release notes.
+      (currently 0.4.0), and publish release notes.
 
 Tagging is prohibited while ownership is unresolved or CI is unverified.

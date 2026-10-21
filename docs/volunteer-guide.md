@@ -76,6 +76,30 @@ titles and terms (start from
    - **PASS**: the checks found nothing. It is ready for the chair's review,
      not approved.
 
+### If you finish the minutes in Word
+
+Tidying the draft in Word is fine, but the checks need to see what you
+changed. An edit in Word does not confirm anything, and a row you left alone
+has not been checked just because you read it.
+
+1. Keep the draft the AI gave you unchanged (with Claude it is
+   `draft-annotated.docx`). Save your edits as a new file, such as
+   `edited.docx`.
+2. The open questions are Word comments beside the text. Reply to each one
+   with the answer and where it came from. Delete a comment only after its
+   answer has been recorded.
+3. Ask: *"Here is my edited copy. Is it ready to send?"* Claude compares the
+   two files itself. With another assistant, send both files to the
+   committee's checker.
+4. Every **blocking** finding needs an answer. A changed figure, date, owner
+   or name needs its source: which slide, email or note. "I typed it" is not
+   a source.
+5. The final file must have no comments left in it.
+
+With Grok, ChatGPT or Qwen, the checker also runs
+`tools/score_portable_output.py` on the assistant's reply, to catch a reply
+that says PASS, hedges a source or leaves out the JSON files.
+
 A transcript only helps through your markers: the AI may use what was said
 around each marker, and lists everything else as suggestions for you to
 decide. Rules: `references/transcripts.md`, script:
