@@ -565,7 +565,7 @@ class _Run:
             serious = True
         if len(fo.markers) > len(fe.markers):
             self.add('review_required', 'marker_resolved', 'placeholder %s replaced'
-                     % ', '.join(m for m in fo.markers if m not in fe.markers) or fo.markers[0],
+                     % (', '.join(m for m in fo.markers if m not in fe.markers) or fo.markers[0]),
                      o, e, s.text, t.text)
             serious = True
         lost = [r for r in SERIOUS_ROLES if r in fo.roles and r not in fe.roles]

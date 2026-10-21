@@ -49,6 +49,11 @@ def main(argv=None):
             print('NOT RECORDED  %s (%s) is about a fact, so it needs --evidence naming the '
                   'source and location' % (a.finding, finding.get('kind')))
             return 1
+    elif not a.evidence.strip():
+        print('NOT RECORDED  cannot tell whether %s is about a fact without the reconciliation '
+              'report; pass --reconciliation review/reconciliation.json, or --evidence naming '
+              'the source' % a.finding)
+        return 1
     try:
         entry = mm.append_resolution(a.resolutions, a.finding, a.answer, a.by, a.evidence, a.at)
     except mm.ContractError as exc:

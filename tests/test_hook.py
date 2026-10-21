@@ -104,6 +104,13 @@ def _reconciliation(folder, edited_sha, blocking=1, resolved=0):
     path.write_text(json.dumps({'schema': 'cmb.reconcile/1', 'verdict': 'FAIL',
                                 'inputs': {'edited': {'file': 'final.docx', 'sha256': edited_sha}},
                                 'findings': findings}), encoding='utf-8')
+    # A finding counts as resolved only when resolutions.json answers it.
+    answers = [{'finding': f['id'], 'answer': 'Agreed by the Chairman', 'by': 'Secretary',
+                'evidence': '', 'at': '2026-10-21T00:00:00Z'}
+               for f in findings if f['resolution_status'] == 'resolved']
+    if answers:
+        (folder / 'review' / 'resolutions.json').write_text(json.dumps(
+            {'schema': 'cmb.resolutions/1', 'resolutions': answers}), encoding='utf-8')
     return path
 
 

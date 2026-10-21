@@ -24,6 +24,8 @@ import zipfile
 
 from lxml import etree
 
+from facts import title_conflicts
+
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 CATEGORIES = ('Present', 'Absent with Apologies', 'In Attendance')
@@ -154,7 +156,7 @@ def register_findings(people, register, aliases):
                             % person['name'])
         else:
             _, titles = register[person_key]
-            if person['title'] and titles and clean(person['title']) not in titles:
+            if title_conflicts(clean(person['title']), titles):
                 blockers.append('%r has title %r, which is not an approved title (%s)'
                                 % (person['name'], person['title'], ', '.join(titles)))
     return blockers, warnings

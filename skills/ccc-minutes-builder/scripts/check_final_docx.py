@@ -22,6 +22,7 @@ from pathlib import Path
 import sys
 
 RECONCILIATION = Path('review') / 'reconciliation.json'
+RESOLUTIONS = Path('review') / 'resolutions.json'
 
 
 def note(message):
@@ -53,10 +54,35 @@ def output_dir(payload):
     return target
 
 
-def unresolved_blockers(report):
+def read_resolutions(directory):
+    """The latest recorded answer per finding from review/resolutions.json.
+    Missing or unreadable means no answers, so every blocker stays open."""
+    try:
+        data = json.loads((directory / RESOLUTIONS).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or data.get('schema') != 'cmb.resolutions/1':
+        return {}
+    latest = {}
+    for entry in data.get('resolutions') or []:
+        if isinstance(entry, dict) and entry.get('finding'):
+            latest[entry['finding']] = entry
+    return latest
+
+
+def unresolved_blockers(report, resolutions):
+    """Blocking findings without a recorded answer (with evidence, for a fact).
+
+    The report's own resolution_status is not trusted: a blocker counts as
+    resolved only when the append-only resolutions file answers it."""
+    def answered(finding):
+        entry = resolutions.get(finding.get('id'))
+        if not entry or not str(entry.get('answer', '')).strip() or not str(entry.get('by', '')).strip():
+            return False
+        return not finding.get('requires_evidence') or bool(str(entry.get('evidence', '')).strip())
+
     return [f for f in report.get('findings', [])
-            if isinstance(f, dict) and f.get('category') == 'blocking'
-            and f.get('resolution_status') != 'resolved']
+            if isinstance(f, dict) and f.get('category') == 'blocking' and not answered(f)]
 
 
 def read_reconciliation(directory):
@@ -74,12 +100,12 @@ def read_reconciliation(directory):
     return report
 
 
-def reconciliation_problems(path, report):
+def reconciliation_problems(path, report, resolutions):
     edited = (report.get('inputs') or {}).get('edited') or {}
     if edited.get('sha256') != hashlib.sha256(path.read_bytes()).hexdigest():
         return ['%s was run on a different file (%s); run reconcile_docx.py with --edited %s'
                 % (RECONCILIATION.as_posix(), edited.get('file', 'unknown'), path.name)]
-    blockers = unresolved_blockers(report)
+    blockers = unresolved_blockers(report, resolutions)
     if blockers:
         return ['%s has %d unresolved blocking finding(s), first: %s'
                 % (RECONCILIATION.as_posix(), len(blockers),
@@ -110,6 +136,7 @@ def main():
     except ValueError as exc:
         report = None
         problems.extend((path.name, str(exc)) for path in finals)
+    resolutions = read_resolutions(target)
     for path in finals:
         try:
             minutes_rows(load(path))
@@ -124,7 +151,7 @@ def main():
             problems.append((path.name, '%d Word comment(s) still in the file; answer and delete '
                                         'them before the final' % comments))
         if report is not None:
-            problems.extend((path.name, p) for p in reconciliation_problems(path, report))
+            problems.extend((path.name, p) for p in reconciliation_problems(path, report, resolutions))
 
     if problems:
         note('final-document gate FAILED; do not send these files for signature:')

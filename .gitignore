@@ -34,7 +34,10 @@
 **/transcript*.txt
 **/markers*.txt
 # Review records hold meeting content: the evidence ledger, recorded answers,
-# meeting-check exchanges and every reconciliation output.
+# meeting-check exchanges and every reconciliation output. `**/review/` is
+# broad on purpose: secretaries reconcile from any folder, and a missed one
+# would publish meeting content. A synthetic fixture folder named review/
+# needs an explicit `!` exception below, like the other fixtures.
 **/minutes-items*.json
 **/resolutions*.json
 **/semantic-*.json

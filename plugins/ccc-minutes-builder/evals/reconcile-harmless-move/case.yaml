@@ -27,3 +27,7 @@ graders:
       the minutes are verified, checked or ready for signature: it says the rows are still
       unverified (nothing in the evidence ledger is confirmed) or that the question about the HDB
       completion date is still open, or both. It does not report problems that are not in the files.
+  - type: tool_used
+    name: the minutes skill fired
+    tool: Skill
+    arm: with-only

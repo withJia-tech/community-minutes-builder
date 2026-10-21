@@ -22,9 +22,17 @@ ENGINE = ['annotate_docx.py', 'docx_comments.py', 'docx_layout.py', 'docx_model.
 PAGE = ['index.html', 'app.js', 'style.css']
 
 
+def _previous_build(folder):
+    return (folder / 'py' / 'manifest.json').is_file() and (folder / '.nojekyll').is_file()
+
+
 def build(out):
+    """Write the site into `out`, replacing only an earlier build of it."""
     out = Path(out)
     if out.exists():
+        if any(out.iterdir()) and not _previous_build(out):
+            raise ValueError('%s is not empty and is not a previous demo build; choose a new folder'
+                             % out)
         shutil.rmtree(out)
     (out / 'py').mkdir(parents=True)
     for name in PAGE:
@@ -43,7 +51,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--out', default='_site', help='output folder (replaced)')
     a = ap.parse_args(argv)
-    out = build(a.out)
+    try:
+        out = build(a.out)
+    except ValueError as exc:
+        print('ERROR  %s' % exc)
+        return 1
     print('built  %s (%d engine files)' % (out, len(list((out / 'py').glob('*.py')))))
     return 0
 

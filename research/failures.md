@@ -176,3 +176,38 @@ Later entries should come from real, anonymised use. For each one:
   question in a comment. Fix: any comment blocks the final; in a draft it is
   a note. Tests: `test_final_with_a_word_comment_blocks`,
   `test_draft_with_a_word_comment_only_notes_it`.
+
+## 14. Code-review findings on the reconciliation and harness work (synthetic)
+
+- **Titles compared across kinds.** A register listing only roles
+  ("Chairman", as the example profile does) blocked a correct "Mr". Fix:
+  `facts.title_conflicts` compares an honorific only with honorifics and a
+  role only with roles, in reconciliation and `attendance_audit.py`. Tests:
+  `test_a_role_only_register_does_not_judge_honorifics`,
+  `test_attendance_with_a_role_only_register_passes`; true positives
+  `test_an_honorific_register_still_catches_a_wrong_honorific`,
+  `test_attendance_role_title_is_checked_against_roles`.
+- **An answer to a fact without evidence.** Without a reconciliation report
+  `review_resolve.py` recorded any answer, and the final hook trusted the
+  report's own `resolution_status`, so editing the JSON passed the hook.
+  Fix: no report means no answer without `--evidence`; the hook counts a
+  blocker resolved only from `resolutions.json`. Tests:
+  `test_resolving_without_any_report_needs_evidence`,
+  `test_a_report_edited_to_say_resolved_does_not_pass_the_hook`,
+  `test_a_recorded_answer_without_evidence_does_not_pass_the_hook`; true
+  positive `test_a_recorded_answer_with_evidence_passes_the_hook`.
+- **A reminder on every turn.** The Stop hook blocked the first stop of every
+  turn while blockers were open. Fix: once per session and report version.
+  Test: `test_stop_reminder_is_not_repeated_every_turn`.
+- **Tools that delete or overwrite.** `build_demo.py` removed any `--out`
+  folder; `make_eval_inputs.py` replaced files with real-minutes names. Fix:
+  refuse unless it is their own output or `--force`. Tests:
+  `test_build_demo_refuses_a_folder_it_did_not_build`,
+  `test_eval_inputs_refuse_to_overwrite`.
+- **A placeholder message without the placeholder** (operator precedence).
+  Test: `test_filling_one_of_two_placeholders_names_it`.
+- **Eval cases that could pass while the behaviour failed**: a hidden
+  scaffold failure, an answer recorded outside the checked path, a blocked
+  final left behind, a missing profile, no setup check outside a checkout.
+  Fixed in the cases; `tests/test_eval_scaffolds.py` now runs every scaffold
+  and checks the graders without a model.

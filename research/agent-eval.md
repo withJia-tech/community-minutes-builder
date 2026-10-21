@@ -15,7 +15,10 @@ claude plugin eval plugins/ccc-minutes-builder --scaffold --trust-plugin \
 ```
 
 - `--scaffold` runs each case's `scaffold.sh`, which writes the synthetic Word
-  files with `tools/make_eval_inputs.py`. Run it only from this repository.
+  files with `tools/make_eval_inputs.py`. Run the suite from a checkout of
+  this repository: an installed copy of the plugin has no `tools/` folder,
+  and the scaffolds stop with a message saying so. `tests/test_eval_scaffolds.py`
+  runs every scaffold in CI, so a broken setup is caught without a paid run.
 - By default each case also runs **without** the plugin, so the report shows
   how much the skill changes Claude's behaviour.
 - Every run is a real Claude session billed to the account running it;

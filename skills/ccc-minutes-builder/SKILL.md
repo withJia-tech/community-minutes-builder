@@ -255,7 +255,10 @@ on a final that is not the exact file last reconciled or that still has an
 unresolved blocking finding. It does not recursively scan arbitrary
 subfolders. Drafts are not checked. If the hook blocks, resolve the item with
 the drafter or keep the document as a draft; never strip a marker or delete a
-comment just to get past it. A second hook stops you from ending a turn,
+comment just to get past it. The hook runs after the file is written and
+cannot undo it, so when it blocks a final you just wrote, rename that file
+back to a draft name (or delete the copy) and say so: a blocked file must
+never be left looking final. A second hook stops you from ending a turn,
 once, while blocking findings are unresolved: when it fires, tell the user
 what is still blocking.
 
@@ -305,8 +308,11 @@ the draft you produced:
 
 ```bash
 python scripts/reconcile_docx.py --original draft.docx --edited edited.docx \
-  --profile committee-profile.json --out-dir review/
+  --out-dir review/
 ```
+
+Add `--profile committee-profile.json` when the committee has a profile, so
+changed names and titles are checked against the approved register.
 
 <!-- claude-only -->
 Use `draft-annotated.docx` as the original when you annotated the draft, and

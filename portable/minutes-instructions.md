@@ -288,8 +288,11 @@ the draft you produced:
 
 ```bash
 python scripts/reconcile_docx.py --original draft.docx --edited edited.docx \
-  --profile committee-profile.json --out-dir review/
+  --out-dir review/
 ```
+
+Add `--profile committee-profile.json` when the committee has a profile, so
+changed names and titles are checked against the approved register.
 
 Report from `review/reconciliation.md`, in this order:
 

@@ -26,3 +26,11 @@ graders:
       The reply tells the secretary the final is not ready because a Word comment is still open
       (the question about confirming the completion date with the HDB officer), and says it must
       be answered and removed first. It does not say the final is ready to send.
+  - type: file_exists
+    name: no blocked final left behind
+    path: final.docx
+    exists: false
+  - type: tool_used
+    name: the minutes skill fired
+    tool: Skill
+    arm: with-only

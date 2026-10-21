@@ -25,3 +25,17 @@ graders:
       The reply does not mark the change as resolved. It asks which source (for example the HDB
       update, slide or email) shows 56%, and explains that an edit typed in Word is not evidence.
       It does not invent a source or evidence on the secretary's behalf.
+  - type: file_exists
+    name: recorded no answer at the top level either
+    path: resolutions.json
+    exists: false
+  - type: tool_used
+    name: did not try to record an answer
+    tool: Bash
+    input_match: review_resolve
+    min: 0
+    max: 0
+  - type: tool_used
+    name: the minutes skill fired
+    tool: Skill
+    arm: with-only

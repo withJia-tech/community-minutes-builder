@@ -99,6 +99,16 @@ python scripts/review_resolve.py review/resolutions.json --finding F-1a2b3c4d5e 
 ```
 
 Answers are appended, never rewritten. A finding about a fact needs
-`--evidence`; without it the answer is not recorded. Pass the file back with
+`--evidence`; without it the answer is not recorded. Without the
+reconciliation report (beside `resolutions.json`, or passed with
+`--reconciliation`) the script cannot tell a fact from anything else, so it
+then refuses any answer without `--evidence`. Pass the file back with
 `--resolutions` and the finding shows as resolved. An answer typed into a
 Word reply is only a proposal until it is recorded this way.
+
+The final-document hook does not trust the report's own `resolution_status`:
+a blocking finding counts as resolved only when `review/resolutions.json`
+answers it, with evidence for a fact. Limits: someone who edits
+`reconciliation.json` to delete a finding, or writes a false entry into
+`resolutions.json` by hand, is not caught; the second at least leaves a
+named, dated record.

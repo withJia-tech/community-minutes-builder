@@ -197,7 +197,8 @@ function renderDownloads(files) {
       const link = h('a', { href: URL.createObjectURL(blob), download: name });
       document.body.append(link);
       link.click();
-      setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 0);
+      // Some browsers read the blob after click() returns; revoking at once can cancel it.
+      setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 60000);
     } }, 'Download ' + name)));
 }
 

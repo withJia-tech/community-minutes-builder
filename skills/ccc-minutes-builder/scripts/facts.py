@@ -45,6 +45,25 @@ NUMBER_WORDS.update({'thirty': '30', 'forty': '40', 'fifty': '50', 'sixty': '60'
                      'eighty': '80', 'ninety': '90', 'twice': '2x', 'once': '1x', 'double': '2x'})
 
 TITLES = r'(?:Assoc\s+Prof|Prof|Dr|Mr|Mrs|Ms|Mdm|Miss|Er|Ar|Cllr)'
+HONORIFICS = {'mr', 'mrs', 'ms', 'mdm', 'miss', 'dr', 'prof', 'assoc prof', 'er', 'ar', 'cllr'}
+
+
+def is_honorific(title):
+    return ' '.join(str(title).split()).rstrip('.').casefold() in HONORIFICS
+
+
+def title_conflicts(title, allowed):
+    """True when `title` is not among the approved titles of the same kind.
+
+    A register may list honorifics (Mr, Mdm), committee roles (Chairman,
+    Treasurer) or both. An honorific is judged only against honorifics and a
+    role only against roles, so a register that lists only roles never
+    blocks a correct "Mr"."""
+    if not title or not allowed:
+        return False
+    kind = is_honorific(title)
+    same_kind = [' '.join(str(a).split()).casefold() for a in allowed if is_honorific(a) == kind]
+    return bool(same_kind) and ' '.join(str(title).split()).casefold() not in same_kind
 PERSON = re.compile(r'\b(%s)\.?\s+((?:[A-Z][a-z\'’-]+)(?:\s+(?:bin|binte|bte|s/o|d/o|[A-Z][a-z\'’-]+)){0,3})'
                     % TITLES)
 ACRONYM = re.compile(r'\b[A-Z]{2,5}s?\b')
@@ -176,7 +195,7 @@ class Extractor:
         canonical, titles, approved = entry
         if not approved:
             return 'alias'
-        if title and titles and title not in titles:
+        if title_conflicts(title, titles):
             return 'wrong_title'
         return 'approved'
 
