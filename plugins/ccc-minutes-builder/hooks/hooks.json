@@ -1,5 +1,5 @@
 {
-  "description": "Block final*.docx minutes that still carry [TBC] or other unresolved markers.",
+  "description": "Block final*.docx minutes that still carry [TBC] or other unresolved markers, Word comments, or unresolved reconciliation blockers; remind Claude to report open blockers before it stops.",
   "hooks": {
     "PostToolUse": [
       {
@@ -8,6 +8,16 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_final_docx.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_stop.py"
           }
         ]
       }
