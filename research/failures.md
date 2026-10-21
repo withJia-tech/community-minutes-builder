@@ -137,3 +137,24 @@ Later entries should come from real, anonymised use. For each one:
 - **10. Calendar-year rollover was not assessed.** Fix: explicit
   `--report-year`; older dates now require human review. Test:
   `test_cross_year_stale_date_warns_and_blocks_final`.
+
+## 11. Paragraphs in one cell were glued together
+
+`skills/ccc-minutes-builder/scripts/docx_layout.py`
+
+- **Symptom.** A minutes row whose content cell starts with a heading
+  paragraph ("Chairman's report") and then a paragraph that begins with a
+  name gave the wrong title verdict in both directions. An untitled
+  "Alice Lim" passed, and a correctly titled "Mdm Alice Lim" was flagged
+  as missing its title.
+- **Root cause.** `cell_text` joined every run in the cell with no
+  separator, across paragraphs as well as within them. The text became
+  "reportAlice Lim", so the name and the title lost their word boundaries.
+- **Smallest fix.** Runs in one paragraph are still joined with nothing
+  (Word splits words across runs); paragraphs are now joined with a space.
+- **Pinned by.** `tests/test_docx_layout.py`:
+  `test_cell_paragraphs_are_separated` and
+  `test_untitled_name_after_a_heading_paragraph_is_still_flagged`
+  (regression: both failed before the fix) and
+  `test_titled_name_after_a_heading_paragraph_passes` (true positive in the
+  other direction: a correct title is not flagged).
