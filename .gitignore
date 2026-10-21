@@ -41,6 +41,8 @@
 **/reconciliation*.json
 **/reconciliation*.md
 **/review/
+# Agent eval results (claude plugin eval) hold full transcripts.
+plugins/ccc-minutes-builder/evals/results/
 # Checked-in synthetic fixtures are allowed explicitly.
 !tests/fixtures/attendance.json
 !tests/fixtures/row-sources.json
