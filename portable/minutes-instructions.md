@@ -76,9 +76,12 @@ Produce three things:
 2. a discrepancy list naming every unresolved attendance, source, term, title,
    date, figure or formatting issue; and
 3. a row-by-row source audit with an overall verdict: `PASS`,
-   `PASS WITH WARNINGS`, or `FAIL`.
+   `PASS WITH WARNINGS`, or `FAIL`; and
+4. when the secretary has edited the draft in Word, a reconciliation of the
+   edited copy against the draft (Phase 6).
 
 Never label an output final or signature-ready while any blocking item remains.
+A person's edit is not a confirmation, and unchanged text is not checked text.
 Do not add background knowledge, plausible connective detail, inferred views or
 events that are absent from the supplied records.
 
@@ -170,10 +173,15 @@ this step buries the problems inside fluent prose.
    Save the confirmed extraction as a small evidence JSON and run:
 
    ```bash
-   python scripts/attendance_audit.py draft.docx --evidence attendance.json
+   python scripts/attendance_audit.py draft.docx --evidence attendance.json \
+     --profile committee-profile.json
    ```
 
-   Do not continue to a clean final unless the comparator returns `PASS`.
+   The draft and the evidence can agree and both be wrong, when both were
+   copied from one mistaken source; `--profile` also checks every name and
+   title against the approved register. Do not continue to a clean final
+   unless the comparator returns `PASS` (or `PASS WITH WARNINGS` after the
+   secretary has confirmed each name it warns about).
 3. **Coverage**: map deck slides to minute rows both ways. Report slides with
    no row, and rows with no slide.
 4. **Recency** — see "Recency rule" below.
@@ -226,8 +234,10 @@ These cannot be derived from any file. Ask for them explicitly, and leave
 
 ### Phase 4 — Clean final
 
-Once the drafter has answered, produce a clean version with every `[TBC]`
-and every bracketed editorial note removed. Verify zero remain:
+If the secretary edited the draft in Word, complete Phase 6 first. Once the
+drafter has answered, produce a clean version with every `[TBC]`, every
+bracketed editorial note and every Word comment removed (a comment is an open
+question; the final gate blocks on any that remain). Verify zero remain:
 
 ```bash
 python scripts/lint_minutes.py final.docx --profile committee-profile.json --final
@@ -269,6 +279,51 @@ python scripts/row_audit.py draft.docx --deck slides.pdf \
 
 Any row without a source gets named to the drafter. Do not quietly retain a
 row because it was there last month.
+
+### Phase 6 — Reconcile the secretary's Word edits
+
+Secretaries often finish the minutes in Word. Whenever the secretary returns
+an edited copy, and always before a final is made from one, compare it with
+the draft you produced:
+
+```bash
+python scripts/reconcile_docx.py --original draft.docx --edited edited.docx \
+  --profile committee-profile.json --out-dir review/
+```
+
+Report from `review/reconciliation.md`, in this order:
+
+1. every **Blocking** finding: a deleted concern, decision, commitment or
+   safety issue; a changed figure, date, amount, agency, owner or name; a
+   removed picture; an open question deleted without an answer;
+2. every **Review required** finding: an ambiguous row the checker would not
+   guess about, a removed source pointer, a filled placeholder, a reworded
+   decision, new content with figures or names;
+3. the rows that are **still unverified**: unchanged, but not confirmed;
+4. the count of informational changes (moves, spelling, rewording with the
+   same facts), without listing each one.
+
+Never call the edited copy ready while a blocking finding is unresolved, and
+never describe unchanged rows as checked. Ask the secretary about each
+finding. Record each answer:
+
+```bash
+python scripts/review_resolve.py review/resolutions.json --finding F-1a2b3c4d5e \
+  --answer "Confirmed with the HDB officer" --by "Secretary" --evidence "SRC-02 slide 4"
+```
+
+A finding about a fact needs `--evidence` naming the source and location. An
+edit typed in Word is not evidence; if the secretary has no source, the item
+stays open. Never supply evidence on the secretary's behalf. Rerun with
+`--resolutions review/resolutions.json` until nothing blocks, and rerun on
+the exact file that will become the final.
+
+`review/semantic-requests.json` lists reworded sentences. Judge whether each
+revised sentence says the same thing as the original, write the answers in
+the format the file gives as `review/semantic-judgements.json`, and rerun with
+`--semantic review/semantic-judgements.json`. A judgement can only add a
+finding, never clear one. `review/reviewed.docx` is the edited copy with one
+Word comment per open finding, for a secretary who prefers to work in Word.
 
 ## Recency rule
 
@@ -417,6 +472,38 @@ owes should not have to parse a paragraph.
 The second keeps the rising trend, the cluster, the seasonal warning, the
 enforcement result, and the question a Minister asked that is still owed an
 answer. The addresses and sub-counts are on the slide.
+
+## Concerns and follow-ups: four parts
+
+When a member or resident raises a concern, the row records four things, in
+this order, each taken from the record:
+
+1. **Who raised it**: the member by appointment and name, or "a resident"
+   when the source does not name them.
+2. **The concern**, in their terms, with the place or group affected.
+3. **The agency's response**, attributed to the agency (and the officer, if
+   recorded).
+4. **The agreed follow-up**: who owes what, and by when if a date was given.
+
+A part the record does not give is `[TBC]`, never inferred. If no follow-up
+was agreed, do not invent one. A safety concern is never cut for length.
+
+> A resident raised a safety concern that the walkway lights near Block 210
+> do not work at night. HDB will repair the walkway lights within two weeks.
+
+## National policy discussions
+
+A national policy item (a ministry consultation, for example) draws many
+overlapping views. Synthesis is allowed here, and only here:
+
+- Group views into themes: *"Several members noted that…"*, *"Members also
+  raised…"*.
+- Every figure, attribution and commitment inside a theme is still checked
+  against the record.
+- Name a member only where the record attributes the view to them.
+- Keep a dissenting or minority view if it was recorded.
+- Never invent a consensus, a position or a recommendation the meeting did
+  not reach. *"Members discussed"* is not *"members agreed"*.
 
 ## Tone
 

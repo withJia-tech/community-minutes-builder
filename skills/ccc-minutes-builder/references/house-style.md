@@ -109,6 +109,38 @@ The second keeps the rising trend, the cluster, the seasonal warning, the
 enforcement result, and the question a Minister asked that is still owed an
 answer. The addresses and sub-counts are on the slide.
 
+## Concerns and follow-ups: four parts
+
+When a member or resident raises a concern, the row records four things, in
+this order, each taken from the record:
+
+1. **Who raised it**: the member by appointment and name, or "a resident"
+   when the source does not name them.
+2. **The concern**, in their terms, with the place or group affected.
+3. **The agency's response**, attributed to the agency (and the officer, if
+   recorded).
+4. **The agreed follow-up**: who owes what, and by when if a date was given.
+
+A part the record does not give is `[TBC]`, never inferred. If no follow-up
+was agreed, do not invent one. A safety concern is never cut for length.
+
+> A resident raised a safety concern that the walkway lights near Block 210
+> do not work at night. HDB will repair the walkway lights within two weeks.
+
+## National policy discussions
+
+A national policy item (a ministry consultation, for example) draws many
+overlapping views. Synthesis is allowed here, and only here:
+
+- Group views into themes: *"Several members noted that…"*, *"Members also
+  raised…"*.
+- Every figure, attribution and commitment inside a theme is still checked
+  against the record.
+- Name a member only where the record attributes the view to them.
+- Keep a dissenting or minority view if it was recorded.
+- Never invent a consensus, a position or a recommendation the meeting did
+  not reach. *"Members discussed"* is not *"members agreed"*.
+
 ## Tone
 
 - Past tense, third person, no adjectives of approval.

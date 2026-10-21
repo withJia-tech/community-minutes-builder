@@ -43,7 +43,16 @@ jobs:
           git check-ignore -q july-meeting.vtt
           git check-ignore -q notes/transcript-july.txt
           git check-ignore -q notes/markers-july.txt
-          for fixture in tests/fixtures/transcript.vtt tests/fixtures/transcript.txt tests/fixtures/markers.txt; do
+          git check-ignore -q minutes-items.json
+          git check-ignore -q review/reconciliation.json
+          git check-ignore -q review/reviewed.docx
+          git check-ignore -q resolutions.json
+          git check-ignore -q semantic-judgements.json
+          if [ -n "$(git ls-files -ci --exclude-standard)" ]; then
+            echo "tracked files match the privacy ignore rules:"; git ls-files -ci --exclude-standard; exit 1
+          fi
+          for fixture in tests/fixtures/transcript.vtt tests/fixtures/transcript.txt tests/fixtures/markers.txt \
+              tests/fixtures/portable-replies/good.md plugins/ccc-minutes-builder/evals/reconcile-safety-deleted/case.yaml; do
             if git check-ignore -q "$fixture"; then
               echo "synthetic fixture is wrongly ignored: $fixture"; exit 1
             fi

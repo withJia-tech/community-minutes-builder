@@ -33,6 +33,14 @@
 *.mov
 **/transcript*.txt
 **/markers*.txt
+# Review records hold meeting content: the evidence ledger, recorded answers,
+# meeting-check exchanges and every reconciliation output.
+**/minutes-items*.json
+**/resolutions*.json
+**/semantic-*.json
+**/reconciliation*.json
+**/reconciliation*.md
+**/review/
 # Checked-in synthetic fixtures are allowed explicitly.
 !tests/fixtures/attendance.json
 !tests/fixtures/row-sources.json
@@ -40,6 +48,7 @@
 !tests/fixtures/transcript.vtt
 !tests/fixtures/transcript.txt
 !tests/fixtures/markers.txt
+!skills/ccc-minutes-builder/examples/committee-profile.example.json
 # Python and IDE state
 __pycache__/
 .pytest_cache/
