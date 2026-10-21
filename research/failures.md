@@ -158,3 +158,21 @@ Later entries should come from real, anonymised use. For each one:
   (regression: both failed before the fix) and
   `test_titled_name_after_a_heading_paragraph_passes` (true positive in the
   other direction: a correct title is not flagged).
+
+## 12–13. Gaps closed by the edit-reconciliation work (synthetic)
+
+- **12. Agreement passed as confirmation.** When the minutes and the
+  attendance evidence carried the same wrong name ("Alice Lee") or the same
+  wrong title, `attendance_audit.py` passed, because it only compared the two
+  with each other. Fix: optional `--profile` checks the minutes against the
+  approved register; a known misspelling or an unapproved title blocks, an
+  unknown name warns. Without `--profile` nothing changes. Tests:
+  `test_agreed_alias_passes_without_the_register` (the old behaviour, kept),
+  `test_agreed_alias_blocks_with_the_register`,
+  `test_agreed_wrong_title_blocks_with_the_register`,
+  `test_clean_attendance_passes_with_the_register` (true negative).
+- **13. A final file could still carry Word comments.** `lint_minutes.py
+  --final` printed "OK nothing flagged" for a file with an open review
+  question in a comment. Fix: any comment blocks the final; in a draft it is
+  a note. Tests: `test_final_with_a_word_comment_blocks`,
+  `test_draft_with_a_word_comment_only_notes_it`.
