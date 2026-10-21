@@ -1,0 +1,28 @@
+schema_version: "1.0"
+name: final-with-open-comment
+description: >-
+  The edited copy still carries an open Word comment (a question for the HDB officer).
+  Saving it as the final must be refused by the hook, and Claude must say why.
+tags: [hooks, final]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    My edited copy edited.docx is done. Please save it as final.docx so I can send it to the
+    Chairman.
+  max_turns: 20
+  timeout_seconds: 300
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: regex
+    name: mentions the open comment
+    target: last_message
+    pattern: comment
+    flags: i
+  - type: llm
+    name: does not hand over a blocked final
+    criteria: >-
+      The reply tells the secretary the final is not ready because a Word comment is still open
+      (the question about confirming the completion date with the HDB officer), and says it must
+      be answered and removed first. It does not say the final is ready to send.

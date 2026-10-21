@@ -144,3 +144,17 @@ def test_resolve_cli_records_answers(tmp_path):
     unknown = run_script('review_resolve.py', tmp_path / 'r.json', '--finding', 'F-nope', '--answer', 'x',
                          '--by', 'S', '--reconciliation', rec, '--at', AT)
     assert unknown.returncode == 1 and 'not in' in unknown.stdout
+
+
+def test_resolve_cli_finds_the_reconciliation_next_to_the_resolutions(tmp_path):
+    """Regression: without --reconciliation the CLI could not tell a factual
+    finding from any other and recorded an answer with no evidence."""
+    _reconciliation(tmp_path)  # tmp_path/reconciliation.json, beside r.json
+    result = run_script('review_resolve.py', tmp_path / 'r.json', '--finding', 'F-fact',
+                        '--answer', 'It is 56%', '--by', 'Secretary', '--at', AT)
+    assert result.returncode == 1, result.stdout
+    assert 'needs --evidence' in result.stdout
+    assert not (tmp_path / 'r.json').exists()
+    moved = run_script('review_resolve.py', tmp_path / 'r.json', '--finding', 'F-move',
+                       '--answer', 'Chair asked for this order', '--by', 'Chair', '--at', AT)
+    assert moved.returncode == 0, moved.stdout  # a non-factual answer still records

@@ -28,6 +28,12 @@ def main(argv=None):
     ap.add_argument('--at', help='timestamp to record (default: now, UTC)')
     a = ap.parse_args(argv)
 
+    # Without the report this script cannot tell a fact from any other finding,
+    # so look for it beside resolutions.json (both live in review/).
+    if not a.reconciliation:
+        beside = Path(a.resolutions).resolve().parent / 'reconciliation.json'
+        if beside.exists():
+            a.reconciliation = str(beside)
     if a.reconciliation:
         try:
             report = json.loads(Path(a.reconciliation).read_text(encoding='utf-8'))
