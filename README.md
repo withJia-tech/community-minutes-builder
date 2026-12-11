@@ -95,7 +95,8 @@ Official minutes require authorised review and approval. The skill is not
 an automated approval authority and does not replace secretariat review.
 
 Do not commit real minutes, attendance sheets, signatures, personal data or
-other meeting records to this public repository. See
+other meeting records to this public repository. Keep them in
+[`corpus/`](corpus/README.md), which git ignores. See
 [`SECURITY.md`](SECURITY.md). Each volunteer remains responsible for applying
 their organisation's information-handling rules to what they give their own
 AI.

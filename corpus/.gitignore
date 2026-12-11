@@ -1,0 +1,7 @@
+# Everything you put in corpus/ stays on your machine. Only this file, the
+# README and the empty-folder markers are tracked. Do not use `git add -f` here.
+*
+!/.gitignore
+!/README.md
+!*/
+!**/.gitkeep

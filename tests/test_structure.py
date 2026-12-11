@@ -197,3 +197,13 @@ def test_forum_register_and_forum_files_agree():
     named = set(re.findall(r'`([\w-]+\.md)`', register))
     present = {p.name for p in FORUMS.glob('*.md')} - {'index.md'}
     assert named == present, 'register names %s, folder has %s' % (sorted(named), sorted(present))
+
+
+def test_corpus_tracks_only_its_readme_ignore_file_and_folder_markers():
+    # corpus/ holds real minutes on the user's machine; nothing else may be tracked.
+    import subprocess
+    out = subprocess.run(['git', 'ls-files', 'corpus'], cwd=REPO, capture_output=True,
+                         text=True, check=True).stdout.split()
+    allowed = {'corpus/.gitignore', 'corpus/README.md'}
+    stray = [f for f in out if f not in allowed and not f.endswith('/.gitkeep')]
+    assert not stray, 'real minutes must never be committed: %s' % stray

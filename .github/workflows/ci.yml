@@ -38,6 +38,9 @@ jobs:
         run: |
           git check-ignore -q unpacked/word/media/signature.png
           git check-ignore -q workspace/attendance-real.json
+          git check-ignore -q corpus/exemplars/ccc/2026-07-minutes.docx
+          git check-ignore -q corpus/eval/rn/secretariat-a/2026-07/notes.txt
+          git check-ignore -q corpus/eval/ccmc/secretariat-b/README.md
           git check-ignore -q preview_rId5.png
           git check-ignore -q meeting-recording.m4a
           git check-ignore -q july-meeting.vtt

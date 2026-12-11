@@ -505,6 +505,7 @@ community-minutes-builder/
 │       ├── evals/                  # agent eval cases (claude plugin eval)
 │       └── skills/ccc-minutes-builder -> ../../../skills/ccc-minutes-builder
 ├── demo/                         # the live browser demo (Pyodide)
+├── corpus/                      # your local minutes; git-ignored, never committed
 ├── docs/
 │   ├── volunteer-guide.md        # setup and standard request for secretaries
 │   ├── developer.md              # this file
