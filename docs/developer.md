@@ -358,6 +358,29 @@ marketplaces, so users also run `/plugin marketplace update` to see a new
 release. If you would rather every commit reach users, delete `version`
 from `plugin.json` and Claude Code will use the commit instead.
 
+**0.5.0** adds a first-round input guard (`scripts/input_guard.py`). Every
+script now checks an input file before parsing it and stops with a plain
+"refused" message if the file looks malicious or malformed. Behaviour changes
+for existing users:
+
+- a Word file over 25 MB, a PDF over 100 MB, or a text or JSON file over
+  10 MB is refused;
+- a `.docx` is refused if it is not a ZIP package, has over 1,000 parts,
+  unpacks to over 200 MB, has a part that unpacks to over 100 times its
+  packed size (and over 1 MB), has a part name that leaves the package, or
+  has an XML part with a DOCTYPE or entity declaration;
+- a PDF must start with `%PDF-`; `pdfinfo`, `pdftotext` and `pdftoppm` are
+  stopped after 60 seconds; `swap_slide_images.py` accepts `--dpi` up to 600
+  and refuses a rendered page over 60 megapixels;
+- text and JSON must be UTF-8 without NUL bytes, and JSON nested too deeply
+  to read is refused;
+- `attendance_audit.py` no longer parses the document with lxml's default
+  parser, which expanded entities.
+
+It also ships the work merged to `main` since 0.4.0: forum profiles, the
+attendance-sheet stage, placing source chunks under standing headers, and
+the run log.
+
 **0.4.0** adds edit reconciliation and moves two rules into the harness.
 Behaviour changes for existing users:
 

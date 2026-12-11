@@ -28,6 +28,7 @@ import argparse
 import json
 import re
 import sys
+import input_guard
 
 UNITS = 'cmb.units/1'
 PLACE = 'cmb.place/1'
@@ -43,8 +44,7 @@ def norm(text):
 
 def load(path, schema, what):
     try:
-        with open(path, encoding='utf-8') as f:
-            data = json.load(f)
+        data = input_guard.load_json(path)
     except (OSError, ValueError) as exc:
         raise SystemExit('cannot read %s %s: %s' % (what, path, exc))
     if not isinstance(data, dict) or data.get('schema') != schema:

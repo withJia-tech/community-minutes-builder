@@ -27,6 +27,7 @@ import json
 import sys
 
 from facts import is_honorific
+import input_guard
 
 SCHEMA = 'cmb.sheet/1'
 MARKS = {'initials', 'signature', 'tick', 'blank', 'unclear', 'unreadable', 'struck'}
@@ -46,8 +47,7 @@ def key(value):
 
 def load(path, what):
     try:
-        with open(path, encoding='utf-8') as f:
-            data = json.load(f)
+        data = input_guard.load_json(path)
     except (OSError, ValueError) as exc:
         raise SystemExit('cannot read %s %s: %s' % (what, path, exc))
     if not isinstance(data, dict):

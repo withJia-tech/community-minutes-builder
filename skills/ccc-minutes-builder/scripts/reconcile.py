@@ -30,12 +30,12 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 import difflib
 import hashlib
-import json
 from pathlib import Path
 import re
 
 import docx_model
 import facts as F
+import input_guard
 from lint_minutes import unresolved_markers
 import minutes_model as mm
 
@@ -225,7 +225,7 @@ def _load_profile(path):
     if not path:
         return {}
     try:
-        data = json.loads(Path(path).read_text(encoding='utf-8'))
+        data = input_guard.load_json(path)
     except (OSError, ValueError) as exc:
         raise ReconcileInputError('cannot read the committee profile: %s' % exc)
     if not isinstance(data, dict):
@@ -235,7 +235,7 @@ def _load_profile(path):
 
 def _load_judgements(path):
     try:
-        data = json.loads(Path(path).read_text(encoding='utf-8'))
+        data = input_guard.load_json(path)
     except (OSError, ValueError) as exc:
         raise ReconcileInputError('cannot read the meaning judgements: %s' % exc)
     if not isinstance(data, dict) or data.get('schema') != SCHEMA_JUDGEMENTS:

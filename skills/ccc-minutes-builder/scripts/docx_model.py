@@ -19,6 +19,7 @@ import zipfile
 from lxml import etree
 
 from docx_layout import CATEGORIES, NUMBER, W
+import input_guard
 
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
 A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
@@ -245,7 +246,7 @@ def _comments(archive, names, rows):
 
 def read_doc(path):
     try:
-        with zipfile.ZipFile(path) as archive:
+        with input_guard.open_docx(path) as archive:
             names = set(archive.namelist())
             root = etree.fromstring(archive.read('word/document.xml'), parser=PARSER)
             rels = _relationships(archive, names)

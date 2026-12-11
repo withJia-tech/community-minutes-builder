@@ -17,7 +17,6 @@ a known misspelling or an unapproved title blocks, and a name the register
 does not know is a warning (PASS WITH WARNINGS).
 """
 import argparse
-import json
 import re
 import sys
 import zipfile
@@ -25,6 +24,7 @@ import zipfile
 from lxml import etree
 
 from facts import title_conflicts
+import input_guard
 
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
@@ -44,8 +44,9 @@ def cell_text(cell):
 
 
 def load_tables(path):
-    with zipfile.ZipFile(path) as z:
-        root = etree.fromstring(z.read('word/document.xml'))
+    with input_guard.open_docx(path) as z:
+        root = etree.fromstring(z.read('word/document.xml'), parser=etree.XMLParser(
+            resolve_entities=False, no_network=True))
     return root.find(W + 'body').findall(W + 'tbl')
 
 
@@ -86,8 +87,7 @@ def attendance_rows(path):
 
 
 def evidence_rows(path):
-    with open(path, encoding='utf-8') as f:
-        data = json.load(f)
+    data = input_guard.load_json(path)
     if not isinstance(data, dict):
         raise ValueError('attendance evidence must be a JSON object')
     people = []
@@ -123,8 +123,7 @@ def index(people, side, blockers):
 def load_register(path):
     """Approved names from the committee profile: {name key: (name, titles)}
     and {alias key: approved name}. Fails closed on a malformed profile."""
-    with open(path, encoding='utf-8') as f:
-        profile = json.load(f)
+    profile = input_guard.load_json(path)
     people = profile.get('people') if isinstance(profile, dict) else None
     if not isinstance(people, list):
         raise ValueError('the profile needs a "people" list to check attendance against')

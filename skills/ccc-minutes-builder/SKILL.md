@@ -92,6 +92,12 @@ record the detected role and confidence. Honour an explicit user description
 of a file, but do not infer its authority from words such as `final`, `latest`,
 `deck` or a month in the filename.
 
+If a script prints `refused <file>`, its input guard stopped that file before
+reading it (wrong type, oversized, or built like an attack). Stop work on that
+file and tell the user what was refused and why. Do not open, unzip, convert
+or repair it another way to get past the refusal; ask for a fresh export
+instead.
+
 Proceed without questions when the request is sufficiently specified. If a
 missing or conflicting fact blocks the requested output, finish all checks that
 can be completed and ask one consolidated set of blocker questions.

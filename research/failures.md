@@ -211,3 +211,51 @@ Later entries should come from real, anonymised use. For each one:
   final left behind, a missing profile, no setup check outside a checkout.
   Fixed in the cases; `tests/test_eval_scaffolds.py` now runs every scaffold
   and checks the graders without a model.
+
+## 15. Scripts parsed any file they were given (synthetic)
+
+`skills/ccc-minutes-builder/scripts/attendance_audit.py`, and every script
+that reads a `.docx`, PDF, transcript or JSON file
+
+- **Symptom.** Found on a security review, not in use. A `.docx` whose
+  `word/document.xml` declared entities ("billion laughs") was expanded by
+  `attendance_audit.py`. Nothing checked a file before parsing it: no size
+  cap, no type check, no zip-bomb or path limits on a `.docx`, no timeout on
+  `pdfinfo`, `pdftotext` or `pdftoppm`, and no pixel cap on a rendered slide.
+  A crafted file could exhaust memory or time, or turn a helper into the
+  weak point.
+- **Root cause.** `attendance_audit.load_tables` called `etree.fromstring`
+  with lxml's default parser (the other readers already set
+  `resolve_entities=False` and `no_network=True`), and there was no shared
+  check before any parser ran.
+- **Smallest fix.** One shared module, `scripts/input_guard.py`, called at
+  every point a file is opened: `open_docx` (where `zipfile.ZipFile` was),
+  `check_pdf` before the PDF tools, and `read_text` / `load_json` for text
+  and JSON. It refuses the file with a plain message and the script fails
+  closed. `InputRefused` subclasses `OSError`, so each script's existing
+  error path reports it. The PDF tools get a 60-second timeout,
+  `swap_slide_images.py` caps `--dpi` at 600 and refuses a rendered page
+  over 60 megapixels, and `attendance_audit.py` uses the safe parser.
+  `SKILL.md` tells the agent not to work around a refusal.
+- **Pinned by.** `tests/test_input_guard.py`. True positives, one per rule:
+  `test_not_a_regular_file_is_refused`, `test_oversized_file_is_refused`,
+  `test_text_file_renamed_to_docx_is_refused`,
+  `test_too_many_parts_is_refused`,
+  `test_too_much_unpacked_data_is_refused`, `test_zip_bomb_entry_is_refused`,
+  `test_part_name_outside_the_package_is_refused`,
+  `test_doctype_in_word_xml_is_refused`,
+  `test_pdf_without_pdf_header_is_refused`,
+  `test_binary_under_a_text_name_is_refused`,
+  `test_non_utf8_text_is_refused`, `test_deeply_nested_json_is_refused`,
+  `test_pdf_tools_time_out_and_fail_closed`, `test_swap_refuses_extreme_dpi`,
+  `test_swap_refuses_a_page_that_renders_too_large`, and end to end
+  `test_attendance_audit_refuses_billion_laughs`,
+  `test_lint_refuses_a_renamed_file`,
+  `test_transcript_with_binary_content_is_refused`. Regressions (ordinary
+  files still pass): `test_ordinary_draft_passes_every_docx_rule`,
+  `test_large_but_ordinary_media_passes`,
+  `test_utf8_text_with_bom_still_reads`, `test_real_profile_json_still_loads`,
+  `test_attendance_audit_still_passes_the_ordinary_draft`,
+  `test_attendance_audit_parser_no_longer_expands_entities`, and the rest of
+  the suite unchanged. The two attendance tests were confirmed to fail
+  before the fix.

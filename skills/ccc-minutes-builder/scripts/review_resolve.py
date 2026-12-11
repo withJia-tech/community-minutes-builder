@@ -10,11 +10,11 @@ a fact (a changed figure, owner, name or date) needs --evidence: an answer on
 its own does not confirm a fact.
 """
 import argparse
-import json
 import sys
 from pathlib import Path
 
 import minutes_model as mm
+import input_guard
 
 
 def main(argv=None):
@@ -36,7 +36,7 @@ def main(argv=None):
             a.reconciliation = str(beside)
     if a.reconciliation:
         try:
-            report = json.loads(Path(a.reconciliation).read_text(encoding='utf-8'))
+            report = input_guard.load_json(a.reconciliation)
             findings = {f['id']: f for f in report.get('findings', [])}
         except (OSError, ValueError, KeyError, TypeError) as exc:
             print('NOT RECORDED  cannot read %s: %s' % (a.reconciliation, exc))

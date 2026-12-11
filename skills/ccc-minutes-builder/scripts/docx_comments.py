@@ -14,6 +14,7 @@ from lxml import etree
 from docx_layout import W
 from docx_model import PARSER, PKG_REL
 from minutes_model import now_utc
+import input_guard
 
 COMMENTS_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments'
 COMMENTS_CONTENT = 'application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml'
@@ -22,7 +23,7 @@ XML_SPACE = '{http://www.w3.org/XML/1998/namespace}space'
 
 
 def _read(src):
-    with zipfile.ZipFile(src) as z:
+    with input_guard.open_docx(src) as z:
         return [(info, z.read(info.filename)) for info in z.infolist()]
 
 

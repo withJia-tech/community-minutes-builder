@@ -12,6 +12,7 @@ import zipfile
 
 from lxml import etree
 from docx_layout import DocumentShapeError, W, load, minutes_rows
+import input_guard
 
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
           'August', 'September', 'October', 'November', 'December']
@@ -41,7 +42,7 @@ def visible_text(path):
     """
     parts = []
     try:
-        with zipfile.ZipFile(path) as archive:
+        with input_guard.open_docx(path) as archive:
             names = [name for name in archive.namelist() if re.fullmatch(
                 r'word/(document|header\d+|footer\d+|footnotes|endnotes|comments)\.xml',
                 name)]
@@ -63,8 +64,7 @@ def visible_text(path):
 def load_profile(path):
     if not path:
         return {}
-    with open(path, encoding='utf-8') as fh:
-        profile = json.load(fh)
+    profile = input_guard.load_json(path)
     if not isinstance(profile, dict):
         raise ValueError('profile must be a JSON object')
     return profile
@@ -72,7 +72,7 @@ def load_profile(path):
 
 def media(path):
     out = {}
-    with zipfile.ZipFile(path) as archive:
+    with input_guard.open_docx(path) as archive:
         for name in archive.namelist():
             if name.startswith('word/media/'):
                 out[name] = hashlib.sha256(archive.read(name)).hexdigest()
@@ -82,7 +82,7 @@ def media(path):
 def word_comments(path):
     """How many Word comments (including replies) the file still carries."""
     try:
-        with zipfile.ZipFile(path) as archive:
+        with input_guard.open_docx(path) as archive:
             if 'word/comments.xml' not in archive.namelist():
                 return 0
             root = etree.fromstring(archive.read('word/comments.xml'), parser=etree.XMLParser(

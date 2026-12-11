@@ -10,14 +10,18 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import warnings
 
 from lxml import etree
+
+import input_guard
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 WP = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
 PARSER = etree.XMLParser(resolve_entities=False, no_network=True)
+MAX_DPI = 600
 
 
 def doc_path(unpacked):
@@ -83,8 +87,8 @@ def cmd_inspect(args):
 def cmd_swap(args):
     from PIL import Image
 
-    if args.page <= 0 or args.dpi <= 0:
-        raise ValueError('page and dpi must be positive integers')
+    if args.page <= 0 or not 0 < args.dpi <= MAX_DPI:
+        raise ValueError('page must be positive and dpi between 1 and %d' % MAX_DPI)
     if not (0 <= args.left < args.right <= 1 and
             0 <= args.top < args.bottom <= 1):
         raise ValueError('crop fractions must satisfy 0 <= left < right <= 1 and top < bottom')
@@ -95,15 +99,28 @@ def cmd_swap(args):
     tree = etree.parse(str(doc_path(args.unpacked)), parser=PARSER)
     drawings = _drawings(tree, args.rid)
 
+    input_guard.check_pdf(args.pdf)
     with tempfile.TemporaryDirectory(prefix='ccc-slide-') as temp:
         stem = Path(temp) / 'slide'
         subprocess.run(['pdftoppm', '-r', str(args.dpi), '-f', str(args.page),
                         '-l', str(args.page), '-png', str(args.pdf), str(stem)],
-                       capture_output=True, text=True, check=True)
+                       capture_output=True, text=True, check=True,
+                       timeout=input_guard.SUBPROCESS_TIMEOUT)
         files = sorted(Path(temp).glob('slide*.png'))
         if len(files) != 1:
             raise ValueError('expected one rendered page but received %d' % len(files))
-        with Image.open(files[0]) as rendered:
+        # A page far larger than a slide would render to a huge image; Pillow
+        # refuses it instead of filling memory.
+        Image.MAX_IMAGE_PIXELS = input_guard.MAX_IMAGE_PIXELS
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', Image.DecompressionBombWarning)
+                rendered = Image.open(files[0])
+                rendered.load()
+        except (Image.DecompressionBombWarning, Image.DecompressionBombError) as exc:
+            raise ValueError('slide page %d renders too large to process safely (%s)'
+                             % (args.page, exc)) from exc
+        with rendered:
             width, height = rendered.size
             box = tuple(map(int, (width * args.left, height * args.top,
                                   width * args.right, height * args.bottom)))
@@ -155,7 +172,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         args.func(args)
-    except (OSError, ValueError, subprocess.CalledProcessError, etree.XMLSyntaxError) as exc:
+    except (OSError, ValueError, subprocess.SubprocessError, etree.XMLSyntaxError) as exc:
         parser.exit(1, 'ERROR: %s\n' % exc)
 
 

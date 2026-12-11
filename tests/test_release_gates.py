@@ -227,8 +227,10 @@ def test_swap_cleans_temporary_renderings_and_keeps_preview_local(tmp_path, monk
         Image.new('RGB', (100, 100)).save(str(argv[-1]) + '-1.png')
         return SimpleNamespace(returncode=0)
     monkeypatch.setattr(module.subprocess, 'run', fake_run)
+    deck = tmp_path / 'deck.pdf'
+    deck.write_bytes(b'%PDF-1.4\n')  # the input guard checks the header first
     args = SimpleNamespace(unpacked=str(tmp_path / 'unpacked'), rid='rId8',
-                           pdf='deck.pdf', page=1, dpi=72, left=0.1,
+                           pdf=str(deck), page=1, dpi=72, left=0.1,
                            right=0.9, top=0.1, bottom=0.9, preview=None)
     module.cmd_swap(args)
     assert (tmp_path / 'unpacked' / 'preview_rId8.png').is_file()
