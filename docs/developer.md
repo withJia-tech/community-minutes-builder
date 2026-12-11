@@ -538,6 +538,25 @@ root, which would make the plugin contain itself); Claude Code copies the
 real files when it installs the plugin. For a manual upload, zip the skill
 folder; its name matches the `name` field in `SKILL.md`.
 
+## Testing placement on held-out minutes
+
+This measures how well a model places meeting content under the standing
+headers (`references/placing.md`). It runs on the secretary's own computer,
+because the held-out minutes are real and stay in the gitignored `corpus/`.
+
+1. `pdftotext -layout corpus/held-out/june.pdf corpus/held-out/june.txt`
+2. `python tools/make_placement_eval.py corpus/held-out/june.txt --out-dir corpus/eval-june/`
+   writes `units.json` (shuffled paragraphs, numbering and headings removed)
+   and `answer.json` (the hidden key).
+3. In Claude Code, open `corpus/eval-june/` and ask: *"Place units.json under
+   the CCMC standing headers, following references/placing.md. Do not open
+   answer.json."* Then run `place_check.py ... --out placed.json`.
+4. `python tools/score_placement.py corpus/eval-june/placed.json corpus/eval-june/answer.json`
+
+A unit placed confidently in the wrong section is **critical**; a unit the
+model handed over as insufficient or failed is the honest outcome and is only
+counted. Record the counts, never the content, in `research/failures.md`.
+
 ## Running the tests
 
 ```bash
