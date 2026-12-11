@@ -68,8 +68,8 @@ main notes when the previous minutes did so, and ask if unsure.
 5. **Secretary's report**.
 6. **Treasurer's report**: financial reports, budget status for the last
    three months, payments above the approval thresholds stated in the
-   previous minutes, contributions to other grassroots organisations, tickets
-   printed. Keep each threshold exactly as worded in the previous minutes;
+   previous minutes, refund cases above the threshold, contributions to
+   other grassroots organisations, tickets printed. Keep each threshold exactly as worded in the previous minutes;
    if this month's papers state a different one, ask.
 7. **Procurement**.
 8. **Functional committees**: Facilities; Network and Partnerships; Course;

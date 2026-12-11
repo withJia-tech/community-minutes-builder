@@ -18,6 +18,10 @@ rules, what each item is:
   failed        no section fits, two do, the section is unknown, the remark
                 is not allowed, or a value or quote is not in the source
 
+A remark rule (an Approved remark needs an "approval" field) is met by the
+source's own Remarks column: when a cited unit carries "remark": "Approved",
+that column entry is the approval evidence.
+
 Every unit must be placed in exactly one item or skipped with a reason, so
 nothing is dropped silently. Items from a summary (an AI recap) are placed
 as "unverified": there is no transcript to check them against.
@@ -52,6 +56,20 @@ def load(path, schema, what):
     return data
 
 
+def column_remarks(units, ids):
+    """Return the Remarks column words of the cited units.
+
+    Some forums (CCMC) record an approval in a Remarks column, not in a
+    sentence; that word is then the evidence (failures.md, 17).
+    """
+    return {units[u]['remark'] for u in ids if units.get(u, {}).get('remark')}
+
+
+def in_source(value, source, column):
+    """True if a field value is in the source words or is a column remark."""
+    return norm(value) in source or value in column
+
+
 def check_item(item, sections, remark_rules, units, kind):
     """Return (status, reasons) for one proposed item."""
     failed, missing = [], []
@@ -62,6 +80,7 @@ def check_item(item, sections, remark_rules, units, kind):
     if unknown:
         failed.append('cites units that do not exist: %s' % ', '.join(unknown))
     source = norm(' '.join(units[u]['text'] for u in ids if u in units))
+    column = column_remarks(units, ids)
 
     section_id = item.get('section')
     alternatives = [s for s in item.get('alt_sections') or [] if s != section_id]
@@ -77,7 +96,7 @@ def check_item(item, sections, remark_rules, units, kind):
 
     fields = item.get('fields') or {}
     for name, value in fields.items():
-        if str(value or '').strip() and norm(value) not in source:
+        if str(value or '').strip() and not in_source(value, source, column):
             failed.append('%s %r is not in the source words' % (name, value))
 
     quote = item.get('quote')
@@ -93,7 +112,9 @@ def check_item(item, sections, remark_rules, units, kind):
         if remark not in section.get('remarks', []):
             failed.append('remark %r is not allowed here (allowed: %s)'
                           % (remark, ', '.join(section.get('remarks', []))))
-        needed = list(section.get('required', [])) + list(remark_rules.get(remark, []))
+        needed = list(section.get('required', []))
+        if remark not in column:
+            needed += remark_rules.get(remark, [])
         missing = [f for f in needed if not str(fields.get(f) or '').strip()]
 
     if failed:

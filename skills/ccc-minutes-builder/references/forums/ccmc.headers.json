@@ -18,6 +18,7 @@
     {"id": "6.reports", "title": "Treasurer's report: financial reports", "required": ["period"], "remarks": ["Approved"]},
     {"id": "6.payment", "title": "Treasurer's report: payment approval", "required": ["amount", "payee"], "remarks": ["Approved"]},
     {"id": "6.contribution", "title": "Treasurer's report: contribution to another grassroots organisation", "required": ["recipient", "amount"], "remarks": ["Approved"]},
+    {"id": "6.refunds", "title": "Treasurer's report: refund cases above the threshold", "required": ["amount"], "remarks": ["Info", "Approved"]},
     {"id": "6.tickets", "title": "Treasurer's report: tickets printed", "required": [], "remarks": ["Info"]},
     {"id": "7", "title": "Procurement", "required": [], "remarks": ["Info", "Approved"]},
     {"id": "8.facilities", "title": "Functional committees: Facilities", "required": [], "remarks": ["Info", "Approved"]},
