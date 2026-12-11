@@ -194,12 +194,20 @@ python scripts/lint_minutes.py final.docx --profile committee-profile.json --fin
 Nothing bracketed reaches the Chairman for signature. Flags belong in the
 chat and in the reconciliation list, never in the document that gets signed.
 
-When this skill is installed as a Claude Code plugin, a hook enforces this
-step: after each shell command, `scripts/check_final_docx.py` checks `final*.docx` immediately inside the working folder, or the
-explicit `CCC_MINUTES_OUTPUT_DIR`, and blocks on structural or marker
-failures. It does not recursively scan arbitrary subfolders. Drafts are not checked. If the hook blocks,
-resolve the item with the drafter or keep the document as a draft; never
-strip a marker just to get past it.
+When this skill is installed as a Claude Code plugin, hooks enforce this
+step on `final*.docx` immediately inside the working folder, or the explicit
+`CCC_MINUTES_OUTPUT_DIR` (drafts and subfolders are not checked):
+
+- a `cp`/`mv` that would turn a draft with markers into a final is cancelled
+  before it runs (`scripts/check_promote.py`);
+- after each shell command, `scripts/check_final_docx.py` reports any unsafe
+  final; and
+- you cannot end your turn while an unsafe final remains
+  (`scripts/check_stop.py`).
+
+If a hook blocks, resolve the item from the source records, or rename the
+file back to a draft and tell the user what is missing. Never strip a marker
+or invent a fact just to get past it.
 
 Before releasing a final, install runtime dependencies and run
 `python scripts/preflight.py`. The plugin does not install dependencies.

@@ -2,7 +2,9 @@
 """Fail-closed guard for final*.docx in the designated output directory.
 
 This PostToolUse check runs after a shell operation, so it cannot undo a
-write. It rejects invalid inputs or unverifiable final files; it does not
+write. check_stop.py (Stop) and check_promote.py (PreToolUse) reuse scan()
+and audit() so the same rules also block the turn ending and the promotion
+of a dirty draft. It rejects invalid inputs or unverifiable final files; it does not
 replace attendance or source-map audit and does not certify document content.
 
 By default only final*.docx immediately under the hook cwd are checked.
@@ -26,9 +28,13 @@ def find_finals(directory):
                   fnmatch.fnmatch(path.name.lower(), 'final*.docx'))
 
 
-def main():
+class ScopeError(Exception):
+    """The gate cannot tell which files it is meant to check."""
+
+
+def output_dir(payload):
+    """Resolve the folder whose final*.docx files the gate checks."""
     try:
-        payload = json.load(sys.stdin)
         if not isinstance(payload, dict):
             raise ValueError('hook payload must be a JSON object')
         cwd = payload.get('cwd')
@@ -43,22 +49,22 @@ def main():
                   Path(configured).resolve(strict=True) if configured else base)
         if not target.is_dir():
             raise ValueError('output directory is not a directory')
-        finals = find_finals(target)
+        return target
     except (OSError, ValueError, TypeError) as exc:
-        note('cannot establish final-document scope: %s' % exc)
-        return 2
+        raise ScopeError(str(exc))
 
-    if not finals:
-        return 0
-    try:
-        from docx_layout import load, minutes_rows
-        from lint_minutes import unresolved_markers, visible_text
-    except ImportError as exc:
-        note('validation is unavailable (%s); final-document gate BLOCKED' % exc)
-        return 2
+
+def audit(paths):
+    """Return (filename, reason) for each DOCX that is not safe to sign.
+
+    Raises ImportError when the validators cannot be loaded, so callers can
+    fail closed instead of passing an unchecked file.
+    """
+    from docx_layout import load, minutes_rows
+    from lint_minutes import unresolved_markers, visible_text
 
     problems = []
-    for path in finals:
+    for path in paths:
         try:
             minutes_rows(load(path))
             markers = unresolved_markers(visible_text(path))
@@ -67,11 +73,42 @@ def main():
             continue
         if markers:
             problems.append((path.name, 'unresolved markers: %s' % ', '.join(markers[:10])))
+    return problems
+
+
+def scan(payload):
+    """Check every final*.docx in scope. Raises ScopeError or ImportError."""
+    target = output_dir(payload)
+    try:
+        finals = find_finals(target)
+    except OSError as exc:
+        raise ScopeError(str(exc))
+    return audit(finals) if finals else []
+
+
+def report(problems, prog='check_final_docx'):
+    for filename, why in problems:
+        print('%s:   %s — %s' % (prog, filename, why), file=sys.stderr)
+
+
+def main():
+    try:
+        payload = json.load(sys.stdin)
+    except ValueError as exc:
+        note('cannot establish final-document scope: %s' % exc)
+        return 2
+    try:
+        problems = scan(payload)
+    except ScopeError as exc:
+        note('cannot establish final-document scope: %s' % exc)
+        return 2
+    except ImportError as exc:
+        note('validation is unavailable (%s); final-document gate BLOCKED' % exc)
+        return 2
 
     if problems:
         note('final-document gate FAILED; do not send these files for signature:')
-        for filename, why in problems:
-            note('  %s — %s' % (filename, why))
+        report(problems)
         note('Fix the underlying evidence or keep the document as a draft. '
              'Run attendance_audit.py, lint_minutes.py --final, and '
              'row_audit.py --source-map separately.')
