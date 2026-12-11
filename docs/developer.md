@@ -358,6 +358,13 @@ marketplaces, so users also run `/plugin marketplace update` to see a new
 release. If you would rather every commit reach users, delete `version`
 from `plugin.json` and Claude Code will use the commit instead.
 
+**0.5.1** fixes three findings from the first real-month placement trial
+(`research/failures.md`, entries 16–18). `make_placement_eval.py` keeps the
+Remarks column word out of the unit text and records it as the unit's
+`remark`; `place_check.py` accepts an `Approved` remark from that column as
+the approval evidence; and the CCMC headers gain `6.refunds` (refund cases
+above the threshold).
+
 **0.5.0** adds a first-round input guard (`scripts/input_guard.py`). Every
 script now checks an input file before parsing it and stops with a plain
 "refused" message if the file looks malicious or malformed. Behaviour changes
@@ -569,8 +576,9 @@ because the held-out minutes are real and stay in the gitignored `corpus/`.
 
 1. `pdftotext -layout corpus/held-out/june.pdf corpus/held-out/june.txt`
 2. `python tools/make_placement_eval.py corpus/held-out/june.txt --out-dir corpus/eval-june/`
-   writes `units.json` (shuffled paragraphs, numbering and headings removed)
-   and `answer.json` (the hidden key).
+   writes `units.json` (shuffled paragraphs, numbering and headings removed,
+   and each Remarks column word kept apart as the unit's `remark`) and
+   `answer.json` (the hidden key).
 3. In Claude Code, open `corpus/eval-june/` and ask: *"Place units.json under
    the CCMC standing headers, following references/placing.md. Do not open
    answer.json."* Then run `place_check.py ... --out placed.json`.

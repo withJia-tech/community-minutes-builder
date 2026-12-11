@@ -48,7 +48,9 @@ Load the forum's headers file (for example
   check names what is missing; it is not yours to fill.
 - `quote`: up to 12 words, copied exactly, that show the point is there.
 - `remark`: one the section allows. `Approved` also needs an `approval`
-  field quoting the words that show the approval.
+  field quoting the words that show the approval, unless a cited unit
+  already carries `"remark": "Approved"` from the source's Remarks column
+  (CCMC minutes record approvals there); that column is the evidence.
 - Every unit goes in exactly one item or in `skipped` with a reason. Skip
   only what is not meeting business: pleasantries, procedural lines,
   acknowledgements, false starts.

@@ -259,3 +259,78 @@ that reads a `.docx`, PDF, transcript or JSON file
   `test_attendance_audit_parser_no_longer_expands_entities`, and the rest of
   the suite unchanged. The two attendance tests were confirmed to fail
   before the fix.
+
+## 16–18. First real-month placement trial (CCMC, real minutes, counts only)
+
+Found by running `tools/make_placement_eval.py`, the model's placement,
+`place_check.py` and `tools/score_placement.py` on one held-out month of
+real CCMC minutes, on the secretary's own computer. The real files were
+deleted afterwards and only the counts are recorded here. Each case below
+was rebuilt from scratch with invented text.
+
+**Result:** 34 units. 16 placed with confidence, of which 15 were in the
+right section and 1 was a critical error (a tender-withdrawal update placed
+under Matters arising; the key says Functional committees). 18 were handed
+back for the drafter to decide. The run log recorded both stages and
+pointed at the failing one. The critical error is a model judgement, not a
+script failure, and is left for the next trial to measure again. Finding 17
+accounts for 10 of the 18 hand-backs.
+
+### 16. The Remarks column leaked into the text
+
+`tools/make_placement_eval.py`, `rows`
+
+- **Symptom.** Remark words ("Info", "Approved", "All") appeared inside unit
+  text, in mid-sentence, and split a seconder's name in two.
+- **Reproduce.** `tests/fixtures/place/minutes-ccmc-remarks.txt`: a first
+  line long enough that `pdftotext -layout` leaves one space before `Info`.
+- **Root cause.** The remark was stripped only when two or more spaces set
+  it off (`\s{2,}(Info|Approved|All)\s*$`). A long line that runs up to the
+  Remarks column keeps one space, so the word stayed and was joined to the
+  next line's text.
+- **Smallest fix.** Find the Remarks column (its heading, or else where
+  remark words usually start). A remark word at the end of a line is the
+  remark when two spaces set it off *or* it starts in that column. It is
+  removed from the text and kept on the unit as `remark`.
+- **Pinned by.** `tests/test_placement_eval.py`:
+  `test_failure_16_a_remark_one_space_from_the_text_stays_out_of_it`
+  (regression) and
+  `test_failure_16_true_positive_remark_words_in_a_sentence_stay` (the same
+  word inside a sentence is text; every row still gets its remark).
+
+### 17. An approval in the Remarks column was not counted
+
+`skills/ccc-minutes-builder/scripts/place_check.py`, `check_item`
+
+- **Symptom.** 10 statements of account and budgets that were approved came
+  back as "no approval", for the secretary to check by hand.
+- **Reproduce.** A unit "Statement of account for the Harvest Fair:
+  $2,180.00." with `"remark": "Approved"` and no approval words.
+- **Root cause.** The `Approved` remark rule required an `approval` field
+  copied from the sentence. CCMC minutes record the approval in the Remarks
+  column, which finding 16 had been dropping.
+- **Smallest fix.** When a cited unit's own `remark` matches the item's
+  remark, the remark rule is met, and the column word may be cited as the
+  `approval` value. `placing.md` says so.
+- **Pinned by.** `tests/test_place.py`:
+  `test_failure_17_an_approved_remark_column_is_the_approval` and
+  `test_failure_17_the_column_word_may_be_cited_as_the_approval`
+  (regressions), and
+  `test_failure_17_true_positive_no_approval_anywhere_is_still_insufficient`
+  (a column that says `Info` and a sentence with no approval words is still
+  "no approval").
+
+### 18. No standing header for refund cases
+
+`skills/ccc-minutes-builder/references/forums/ccmc.headers.json`
+
+- **Symptom.** The standing item for refund cases above the threshold had
+  no section, so every refund case was handed back as "no section fits".
+- **Root cause.** The headers file was built from structure exemplars that
+  had no refund cases.
+- **Smallest fix.** Add `6.refunds`, "Treasurer's report: refund cases above
+  the threshold", requiring `amount`, remark `Info` or `Approved`; add it to
+  the Treasurer's report list in `ccmc.md`.
+- **Pinned by.** `tests/test_place.py`:
+  `test_failure_18_a_refund_case_has_a_standing_header` (regression) and
+  `test_failure_18_true_positive_a_refund_without_its_amount_is_insufficient`.

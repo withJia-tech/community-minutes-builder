@@ -150,3 +150,60 @@ def test_every_section_in_the_headers_file_is_well_formed():
     for s in data['sections']:
         assert s['title'] and isinstance(s['required'], list)
         assert s['remarks'] and set(s['remarks']) <= {'Info', 'Approved', 'All'}
+
+
+# --- Failure 17: an approval in the Remarks column was not counted (synthetic) --
+
+def column_units(tmp_path, remark):
+    return write_json(tmp_path / 'units.json', {'schema': 'cmb.units/1', 'source': 'cut minutes', 'kind': 'notes', 'units': [
+        {'id': 'U-001', 'line_from': 1, 'line_to': 1, 'remark': remark,
+         'text': 'Statement of account for the Harvest Fair: $2,180.00.'}]})
+
+
+def soa(**extra):
+    item = {'id': 'P-01', 'units': ['U-001'], 'section': '4.soa', 'remark': 'Approved',
+            'reason': 'statement of account for a past event',
+            'fields': {'event': 'Harvest Fair', 'amount': '$2,180.00'},
+            'quote': 'Statement of account for the Harvest Fair'}
+    item.update(extra)
+    return {'schema': 'cmb.place/1', 'items': [item]}
+
+
+def test_failure_17_an_approved_remark_column_is_the_approval(tmp_path):
+    r, out = check(tmp_path, soa(), column_units(tmp_path, 'Approved'))
+    assert r.returncode == 0 and 'PLACED (1)' in out and 'no approval' not in out
+
+
+def test_failure_17_the_column_word_may_be_cited_as_the_approval(tmp_path):
+    p = soa(fields={'event': 'Harvest Fair', 'amount': '$2,180.00', 'approval': 'Approved'})
+    r, out = check(tmp_path, p, column_units(tmp_path, 'Approved'))
+    assert r.returncode == 0 and 'not in the source words' not in out
+
+
+def test_failure_17_true_positive_no_approval_anywhere_is_still_insufficient(tmp_path):
+    """The column says Info, and the sentence has no approval words."""
+    r, out = check(tmp_path, soa(), column_units(tmp_path, 'Info'))
+    assert r.returncode == 1 and 'P-01 [lines 1-1]' in out and ': no approval' in out
+
+
+# --- Failure 18: no standing header for refund cases (synthetic) -------------
+
+def refund(tmp_path, fields):
+    u = write_json(tmp_path / 'units.json', {'schema': 'cmb.units/1', 'source': 'notes', 'kind': 'notes', 'units': [
+        {'id': 'U-001', 'line_from': 1, 'line_to': 1,
+         'text': 'Treasurer tabled a refund of $650.00 to a resident for a cancelled course.'}]})
+    p = {'schema': 'cmb.place/1', 'items': [
+        {'id': 'P-01', 'units': ['U-001'], 'section': '6.refunds', 'remark': 'Info',
+         'reason': 'a refund case tabled by the Treasurer', 'fields': fields,
+         'quote': 'Treasurer tabled a refund'}]}
+    return check(tmp_path, p, u)
+
+
+def test_failure_18_a_refund_case_has_a_standing_header(tmp_path):
+    r, out = refund(tmp_path, {'amount': '$650.00'})
+    assert r.returncode == 0 and "Treasurer's report: refund cases" in out
+
+
+def test_failure_18_true_positive_a_refund_without_its_amount_is_insufficient(tmp_path):
+    r, out = refund(tmp_path, {})
+    assert r.returncode == 1 and ': no amount' in out
