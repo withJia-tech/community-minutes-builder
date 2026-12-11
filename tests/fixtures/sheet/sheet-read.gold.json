@@ -12,7 +12,7 @@
     {"page": 1, "row": 7, "section": "members", "name": "Hannah Koh", "mark": "unclear", "note": "GR sits on the line between rows 6 and 7"},
     {"page": 1, "row": 8, "section": "members", "name": "Irfan Hassan", "mark": "struck", "note": "name struck through, signature cell empty"},
     {"page": 1, "row": 9, "section": "in_attendance", "title": "Insp", "name": "Ivan Seah", "mark": "initials", "note": "IS"},
-    {"page": 1, "row": 10, "section": "in_attendance", "title": "Ms", "name": "Joyce Lee", "mark": "blank", "note": ""},
+    {"page": 1, "row": 10, "section": "in_attendance", "title": "Ms", "name": "Joyce Lee", "mark": "unclear", "note": "short stray stroke, not a tick shape"},
     {"page": 1, "row": 11, "section": "members", "printed": false, "name": "Kelvin Ng", "mark": "signature", "note": "handwritten below the table, no row number"}
   ]
 }

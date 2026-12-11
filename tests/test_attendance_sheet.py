@@ -43,6 +43,7 @@ ALL_ANSWERS = {
     'p1r6': {'decision': 'Present', 'by': 'Secretary'},
     'p1r7': {'decision': 'Absent', 'by': 'Secretary'},
     'p1r8': {'decision': 'Absent', 'by': 'Secretary'},
+    'p1r10': {'decision': 'Absent', 'by': 'Secretary'},
     'p1r11': {'decision': 'In Attendance', 'name': 'Kelvin Ng', 'by': 'Secretary'},
 }
 
@@ -54,7 +55,7 @@ def test_only_initials_and_signatures_count_unaided(tmp_path):
     assert 'In Attendance (1): Ivan Seah' in out
     for flagged in ('p1r3 Chloe Ng: tick', 'p1r4 David Ong: blank', 'p1r5 Farah Ismail: unclear',
                     'p1r6 Gopal Raj: unclear', 'p1r7 Hannah Koh: unclear', 'p1r8 Irfan Hassan: struck',
-                    'p1r11 Kelvin Ng: handwritten'):
+                    'p1r10 Joyce Lee: unclear', 'p1r11 Kelvin Ng: handwritten'):
         assert flagged in out
     assert not (tmp_path / 'attendance.json').exists()
 
@@ -63,6 +64,12 @@ def test_an_agency_rep_not_in_the_register_is_a_warning_not_a_block(tmp_path):
     _, out = run(tmp_path)
     assert 'p1r9 Ivan Seah: not in the committee register' in out
     assert 'p1r9' not in out.split('WARNINGS')[0]
+
+
+def test_a_stray_mark_is_not_a_tick(tmp_path):
+    _, out = run(tmp_path, prof=profile(tick_counts=True))
+    assert 'p1r10 Joyce Lee: unclear mark or scribble' in out
+    assert 'Joyce Lee' not in out.split('YOU MUST CONFIRM')[0]
 
 
 def test_confirmed_answers_write_attendance(tmp_path):

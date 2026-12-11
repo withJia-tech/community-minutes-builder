@@ -1,7 +1,7 @@
 """Draw the synthetic attendance sheet used to test the sheet-reading stage.
 
 Every name is invented. The sheet plants one of each case the reader must
-handle: initials, a signature, a tick, a blank, a scribble, a mark that
+handle: initials, a signature, a tick, a blank, a scribble, a stray pen mark that is not a tick, a mark that
 straddles two rows, a struck-through row, and a name written in by hand.
 The correct reading is sheet-read.gold.json beside this file.
 
@@ -82,7 +82,7 @@ def main():
     d.text((sx + 20, border - 20), 'GR', font=font(HAND, 32), fill=INK)                  # 6/7 straddle
     d.line([(X[1] + 6, centres[8]), (X[2] - 20, centres[8] - 2)], fill=INK, width=3)     # 8 struck through
     d.text((sx, centres[9] - 18), 'IS', font=font(HAND, 32), fill=INK)                   # 9 initials
-    #                                                                                      10 blank
+    d.line([(sx + 60, centres[10] + 8), (sx + 68, centres[10] + 6)], fill=INK, width=3)  # 10 stray mark
     hy = y + 30                                                                          # handwritten line
     d.text((X[1] + 10, hy), 'Kelvin Ng', font=font(HAND, 26), fill=INK)
     squiggle(d, sx, hy + 16, 120, 10, 2.5)

@@ -44,13 +44,19 @@ Go row by row, top to bottom, page by page. Write `sheet-read.json`:
 |---|---|
 | `initials` | letters you can read, in this row's signature cell |
 | `signature` | a deliberate signature in this row's signature cell |
-| `tick` | a tick or check mark |
+| `tick` | a deliberate check shape: a short stroke down, then a longer stroke up |
 | `blank` | the cell is empty and clearly visible |
-| `unclear` | a scribble, stray strokes, or a mark that crosses into another row |
+| `unclear` | a scribble, a dot, a short dash or stray line, a pen rest, or a mark that crosses into another row |
 | `unreadable` | glare, blur, shadow, a fold or a cropped edge hides the cell |
 | `struck` | the row's name or mark is crossed out |
 
+Handwritten initials or a signature in a printed row's signature cell are
+`initials` or `signature`. A name written in by hand, anywhere, is a row of
+its own with `printed: false`.
+
 When in doubt between two classes, choose the one lower in this table. A
+mark only counts as a `tick` when its shape is clearly a tick: anything
+smaller or less deliberate is `unclear`. A
 mark that sits on the line between two rows makes **both** rows `unclear`.
 An empty cell you cannot see clearly is `unreadable`, never `blank`. If the
 photo is too poor to read several rows, say so and ask for a retake rather
