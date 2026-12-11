@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Get the minutes builder</title>
-  <meta name="description" content="Install the Community Minutes Builder in Claude Code, the Claude app, or any other AI assistant.">
+  <meta name="description" content="Write committee minutes with your own AI: start with the Claude app, or use any other assistant.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="get">
   <header class="site">
     <p class="crumb"><a href="./">Live demo</a> · Get the minutes builder</p>
     <h1>Get the minutes builder</h1>
-    <p class="lede">Pick the door that matches the AI you already use. Every door follows the same rules, version {{VERSION}}, so the minutes read the same whoever writes them this month.</p>
+    <p class="lede">Write the committee's minutes with your own AI, the same way every month. If you use the Claude app, start with the steps below. If you use another AI, <a href="#any-ai">go to Any other AI</a>.</p>
   </header>
 
   <main>
@@ -24,51 +24,72 @@
       </ul>
     </section>
 
-    <div class="doors">
-      <section class="door" id="claude-code" aria-labelledby="h-code">
-        <p class="tag tag-best">Full checks and blocking</p>
-        <h2 id="h-code">Claude Code</h2>
-        <p class="sub">Terminal, desktop app Code tab, or an IDE.</p>
-        <ol class="steps">
-          <li>In a Claude Code session, add this project's marketplace:
-            <pre><code>/plugin marketplace add withJia-tech/community-minutes-builder</code></pre></li>
-          <li>Install the plugin:
-            <pre><code>/plugin install ccc-minutes-builder@community-minutes-builder</code></pre></li>
-          <li>Type <code>/</code> and look for <code>/ccc-minutes-builder</code>. If it isn't there, run <code>/reload-plugins</code>. Then attach your meeting records and ask for a draft or a check.</li>
+    <section class="door door-main" id="claude-app" aria-labelledby="h-app">
+      <p class="tag tag-best">Start here</p>
+      <h2 id="h-app">Claude app</h2>
+      <p class="sub">claude.ai on the web, or the Claude desktop app. Steps 1 to 3 are done once.</p>
+      <ol class="steps">
+        <li><a class="button" href="downloads/ccc-minutes-builder.zip" download>Download the minutes builder</a>
+          <br>Keep the file as it is. Don't unzip it.</li>
+        <li>In Claude, open <strong>Settings</strong>, then <strong>Capabilities</strong>, and turn on <strong>Code execution and file creation</strong>. This lets Claude check the minutes.</li>
+        <li>Click <strong>Plugins</strong> in the sidebar, then <strong>Add</strong>, then <strong>Upload plugin</strong>, and pick the file from step 1.
+          <details>
+            <summary>Don't see Plugins?</summary>
+            <p>Go to <strong>Customize</strong>, then <strong>Skills</strong>. Click <strong>+</strong>, then <strong>Create skill</strong>, then <strong>Upload a skill</strong>, and pick the file. If the button is missing on a work account, ask your admin to allow skills.</p>
+          </details></li>
+        <li>For each meeting, start a new chat. Attach last month's minutes, the attendance sheet, the slides, your notes and the committee profile. Then paste the request:
+          <div class="request">
+            <p id="request-app">Prepare the [month] minutes for [committee] from the attached records. Show me your questions first. Do not add anything that is not in the records.</p>
+            <button type="button" class="copy" data-copy="request-app">Copy the request</button>
+          </div>
+          Replace the words in [brackets] before you send it.</li>
+      </ol>
+      <div class="back">
+        <h3>What you get back</h3>
+        <ol>
+          <li><strong>Questions only you can answer</strong>, such as who proposed and seconded, or a name it couldn't read. Answer them in the chat.</li>
+          <li><strong>A Word draft.</strong> Anything still unsure is marked [TBC] with a comment beside it.</li>
+          <li><strong>A verdict:</strong> FAIL means something is missing or wrong. PASS WITH WARNINGS means read each warning and decide. PASS means it is ready for the chair's review, not approved.</li>
         </ol>
-        <p class="note">You get the skill, the checking scripts and the hooks that stop an unchecked file being called final. The scripts need Python 3.10+ and Poppler on your computer (see the <a href="https://github.com/withJia-tech/community-minutes-builder#runtime-dependencies-and-preflight">setup notes</a>). To get a new version, run <code>/plugin marketplace update community-minutes-builder</code>.</p>
-      </section>
+        <p>Changed the draft in Word? Save it as a new file, attach it, and ask: <em>"Is this ready to send?"</em></p>
+      </div>
+    </section>
 
-      <section class="door" id="claude-app" aria-labelledby="h-app">
-        <p class="tag tag-good">Checks, no blocking</p>
-        <h2 id="h-app">Claude app</h2>
-        <p class="sub">claude.ai on the web or the desktop app.</p>
-        <p><a class="button" href="downloads/ccc-minutes-builder.zip" download>Download the skill (.zip)</a></p>
-        <ol class="steps">
-          <li>Go to <strong>Settings &gt; Capabilities</strong> and turn on <strong>Code execution and file creation</strong> (called <strong>Create and edit files</strong> in the newer layout).</li>
-          <li>Upload the zip without unzipping it: click <strong>Plugins</strong> in the sidebar, then <strong>Add &gt; Upload plugin</strong>. If your sidebar shows <strong>Customize</strong> instead, go to <strong>Customize &gt; Skills</strong>, click <strong>+</strong>, then <strong>Create skill &gt; Upload a skill</strong>.</li>
-          <li>Make sure the skill is switched on under <strong>Customize &gt; Skills</strong>, start a new chat, and attach your meeting records.</li>
-        </ol>
-        <p class="note">The checks run only while code execution is on. The hooks that block an unchecked final exist only in Claude Code, so here you ask Claude to run the final checks before you call the minutes final. Team and Enterprise accounts may need an admin to allow skills.</p>
-      </section>
-
+    <h2 class="others">Another way</h2>
+    <div class="doors doors-one">
       <section class="door" id="any-ai" aria-labelledby="h-any">
-        <p class="tag tag-limited">Rules only, no checks yet</p>
+        <p class="tag tag-limited">Drafting only</p>
         <h2 id="h-any">Any other AI</h2>
         <p class="sub">ChatGPT, Copilot, Grok, Qwen, Gemini or any chat assistant.</p>
-        <p><a class="button" href="downloads/minutes-instructions.md" download>Download the instructions (.md)</a></p>
         <ol class="steps">
-          <li>Start a new chat and attach <code>minutes-instructions.md</code>. If your assistant keeps saved instructions or project files, you can store it there instead.</li>
-          <li>Attach the meeting records and paste the standard request from the <a href="https://github.com/withJia-tech/community-minutes-builder/blob/main/docs/volunteer-guide.md">volunteer guide</a>. Answer its questions.</li>
-          <li>Paste the draft text into last month's Word file. Send it, with the <code>attendance.json</code> and <code>row-sources.json</code> the assistant gives you, to your committee's checker.</li>
+          <li><a class="button" href="downloads/minutes-instructions.md" download>Download the instructions</a></li>
+          <li>Start a new chat. Attach the instructions file and the meeting records, then paste the request:
+            <div class="request">
+              <p id="request-any">Prepare the [month] minutes for [committee] from the attached records. Show me your questions first. Do not add anything that is not in the records.</p>
+              <button type="button" class="copy" data-copy="request-any">Copy the request</button>
+            </div></li>
+          <li>Answer its questions. Paste the draft text it gives you into last month's Word file.</li>
+          <li>Before you send the draft to the chair, go through every [TBC] and every item on the AI's list of gaps yourself.</li>
         </ol>
-        <p class="note warn"><strong>Honest limit:</strong> these assistants cannot run the checking scripts, so nothing here is checked until the committee's checker runs them. A browser checker that anyone can run on their own file is planned but not built yet. The assistant is told never to say PASS or FAIL itself.</p>
+        <p class="note warn"><strong>Honest limit:</strong> these assistants can't run the checks, so nothing checks the names, dates and figures for you on this door. The AI is told never to say PASS or FAIL. A checker that runs in your browser is planned.</p>
       </section>
+
     </div>
   </main>
 
   <footer class="site">
-    <p>Version {{VERSION}}. Source and full setup notes: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>. Want to see the checks first? Try the <a href="./">live demo</a>.</p>
+    <p>Rules version {{VERSION}}. Everyone on the same version gets minutes that read the same. Source: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>. Want to see the checks first? Try the <a href="./">live demo</a>. Developers using Claude Code: see the <a href="https://github.com/withJia-tech/community-minutes-builder/blob/main/docs/developer.md#install">install notes</a>.</p>
   </footer>
+  <script>
+    document.querySelectorAll('button.copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var text = document.getElementById(b.dataset.copy).textContent;
+        navigator.clipboard.writeText(text).then(function () {
+          b.textContent = 'Copied';
+          setTimeout(function () { b.textContent = 'Copy the request'; }, 2000);
+        });
+      });
+    });
+  </script>
 </body>
 </html>

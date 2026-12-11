@@ -310,3 +310,37 @@ body.get .lede { color: var(--ink); }
 .button:hover, .button:focus { background: #163a5c; }
 .door .note { font-size: 0.95rem; color: #3f3d39; border-top: 1px solid var(--line); padding-top: 10px; margin: 0; }
 .door .note.warn { background: var(--review-bg); border: 0; padding: 10px; border-radius: 6px; }
+.door-main { border: 2px solid #1f4e79; margin-bottom: 28px; padding: 4px 22px 18px; }
+.door-main .steps > li { margin-bottom: 14px; }
+.door details { margin-top: 6px; font-size: 0.95rem; }
+.door summary { cursor: pointer; color: #1f4e79; }
+.request {
+  background: #f1efe9;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+.request p { margin: 0 0 8px; }
+.copy {
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid #1f4e79;
+  background: #ffffff;
+  color: #1f4e79;
+  cursor: pointer;
+}
+.back {
+  background: var(--ok-bg);
+  border-radius: 6px;
+  padding: 4px 16px 10px;
+}
+.back h3 { margin: 10px 0 6px; font-size: 1.05rem; }
+.back ol { padding-left: 1.3rem; margin: 0 0 8px; }
+.back li { margin-bottom: 6px; }
+.back p { margin: 0; }
+h2.others { font-size: 1.15rem; margin: 0 0 10px; color: var(--muted); }
+.doors-one { grid-template-columns: minmax(280px, 640px); }
