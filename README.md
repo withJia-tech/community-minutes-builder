@@ -11,8 +11,14 @@ minutes, current attendance sheet, meeting deck and secretary's notes, it
 helps produce:
 
 1. a formatted Word draft;
-2. a discrepancy report; and
-3. a row-by-row source audit.
+2. a discrepancy report;
+3. a row-by-row source audit; and
+4. when the secretary finishes the draft in Word, a reconciliation of the
+   edited copy: what changed, sorted by what needs attention.
+
+**Live demo:** <https://withjia-tech.github.io/community-minutes-builder/>
+runs the real checker in your browser on invented meetings (published from
+`main` once GitHub Pages is enabled).
 
 This is a developer-preview implementation of evidence and formatting gates.
 A script `PASS` is not committee approval, and unsupported Word layouts are
@@ -69,8 +75,11 @@ plausible guess.
 - map each substantive minutes row to a confirmed source;
 - flag stale dates, figures, statuses and embedded tables;
 - check approved terminology and known name variants;
-- detect placeholders, repeated words and structural anomalies; and
-- preserve the latest approved Word structure where possible.
+- detect placeholders, repeated words and structural anomalies;
+- preserve the latest approved Word structure where possible; and
+- compare the draft with the copy a person edited in Word, and report
+  deleted concerns and decisions, changed figures and owners, moved rows and
+  deleted questions, without treating unchanged text as checked.
 
 Example audit output:
 
@@ -91,8 +100,10 @@ meeting nuance can be resolved automatically.
 - previous one or two months' approved minutes (`.docx`);
 - current attendance or signature sheet (`.pdf` or scan);
 - current meeting slide deck (`.pdf`);
-- annexes and supporting records; and
-- the secretary's meeting notes.
+- annexes and supporting records;
+- the secretary's meeting notes; and
+- optionally, a meeting transcript with the secretary's time-stamped
+  markers (see [Transcripts and recordings](#transcripts-and-recordings)).
 
 The skill can work with a partial set. It identifies which checks or sections
 cannot be completed from the available evidence.
@@ -106,13 +117,20 @@ cannot be completed from the available evidence.
 /plugin install ccc-minutes-builder@community-minutes-builder
 ```
 
+The first command registers this repository as a marketplace: Claude Code
+reads `.claude-plugin/marketplace.json`, which lists one plugin and where it
+lives. The second installs that plugin (`name@marketplace`), which loads
+`plugins/ccc-minutes-builder/.claude-plugin/plugin.json`, the skill and
+`hooks/hooks.json`. Restart or run `/reload-plugins` if the hooks don't show
+in `/hooks` straight away.
+
 On Claude Code 2.1.275 or later, one line does both:
 
 ```text
 /plugin install ccc-minutes-builder --marketplace withJia-tech/community-minutes-builder
 ```
 
-The plugin adds the skill and final-document hook; it does **not** install
+The plugin adds the skill and the three enforcement hooks; it does **not** install
 Python packages, Poppler or an Office renderer. Install these separately
 in a host where running local scripts is permitted.
 
@@ -149,7 +167,32 @@ If the document structure differs, the system fails closed for human review.
 Synthetic test examples of evidence and source-map JSON live in
 [`tests/fixtures/`](tests/fixtures/); do **not** put real roster data there.
 
+## Two versions: Claude and any assistant
+
+Volunteers use different assistants, so the same rules ship two ways:
+
+| Version | For | Checks |
+|---|---|---|
+| The skill and plugin (`skills/`, `plugins/`) | Claude | The assistant runs them itself; the plugin also blocks an unresolved final |
+| The generic pack (`portable/`) | Grok, ChatGPT, Qwen or any chat assistant | The assistant hands over draft text plus `attendance.json` and `row-sources.json`; the committee's checker runs the same scripts |
+
+There is one source. `portable/minutes-instructions.md` is generated from
+the skill by `python tools/build_portable.py`, which drops the parts marked
+`<!-- claude-only -->` in `SKILL.md`, and CI fails if it is out of date. Both
+carry the same version number. A browser checker, so volunteers without
+Python can check their own files, is planned.
+
+Hooks exist only in Claude Code. For the other assistants, the checker runs
+`python tools/score_portable_output.py reply.md --out-dir checker/` on each
+pasted reply: it fails a reply that gives a verdict, hedges a source or
+leaves out the JSON files, and writes those files out for the real checks.
+It prints `REPLY CHECK:` lines, because it checks the reply, not the minutes.
+
 ## Quick start
+
+Secretaries setting up in their own AI account: start with the
+[volunteer guide](docs/volunteer-guide.md). It covers each setup, the shared
+committee profile and the standard request text.
 
 1. Install the plugin, or upload the skill, in a supported AI workspace.
 2. Invoke it within that user instance.
@@ -167,9 +210,10 @@ Example request:
 ```bash
 cd skills/ccc-minutes-builder
 
-# Compare the Word attendance table with confirmed current evidence
+# Compare the Word attendance table with confirmed current evidence,
+# and both with the approved register
 python scripts/attendance_audit.py draft.docx \
-  --evidence attendance.json
+  --evidence attendance.json --profile committee-profile.json
 
 # Check placeholders, dates, terms, names, titles and document structure
 python scripts/lint_minutes.py draft.docx \
@@ -183,27 +227,120 @@ python scripts/row_audit.py draft.docx \
   --deck slides.pdf \
   --previous previous.docx \
   --source-map row-sources.json
+
+# Optional: cut a transcript down to the secretary's marked moments
+python scripts/transcript_windows.py --transcript meeting.vtt \
+  --markers markers.txt --recording-start 19:30
+
+# Anchor every row and add each open question as a Word comment
+python scripts/annotate_docx.py draft.docx --items minutes-items.json \
+  --out draft-annotated.docx
+
+# After the secretary edits in Word: what changed, by what needs attention
+python scripts/reconcile_docx.py --original draft-annotated.docx \
+  --edited edited.docx --items minutes-items.json \
+  --profile committee-profile.json --out-dir review/
+
+# Record an answer; a fact needs --evidence
+python scripts/review_resolve.py review/resolutions.json --finding F-1a2b3c4d5e \
+  --answer "Confirmed with the HDB officer" --by "Secretary" --evidence "SRC-02 slide 4"
 ```
 
 Each final check returns a non-zero exit status when a blocking condition
 remains. This makes the checks usable in a repeatable workflow rather than only
 as instructions to the model.
 
-## Final-document hook: a scoped, fail-closed safeguard
+## Transcripts and recordings
 
-The plugin's `PostToolUse` command checks `final*.docx` files in the **current
-working directory only** by default, including mixed-case filenames. Set
-`CCC_MINUTES_OUTPUT_DIR` to a dedicated output folder (absolute path, or
-relative to the hook's working directory) when final files live elsewhere.
-It does not recursively inspect the entire repository or unrelated work.
+A meeting bot or room recorder can produce a transcript, but a transcript
+records what was said, not what was decided, and it misses whatever no
+microphone heard. In a large hall the secretary still decides what matters.
 
-If a final file is corrupt, has an unsupported document shape, or contains
-unresolved placeholders, the hook returns exit code `2` and reports the
-failure. Invalid hook JSON, an invalid folder, or missing runtime packages
-also fail closed. Drafts are left alone. The check runs **after** a shell
-operation, so exit code `2` warns the host but does not undo or delete a file.
+So the skill uses a transcript only through the secretary's time-stamped
+markers (`19:52 Agency update: hit-rate question owed an answer`).
+`transcript_windows.py` prints the transcript around each marker, shows
+speaker labels as unconfirmed, and lists unmarked speech as suggestions for
+the drafter to decide. It fails closed on an empty or mistyped markers file,
+a marker outside the recording, or a window with no usable speech. A meeting
+tool's AI recap is not treated as a source.
 
-This is only a marker and structural safeguard. It does **not** certify
+Announce any recording and get agreement first. Keep audio, transcripts and
+markers in an ignored `workspace/` folder; `.gitignore` blocks common
+recording and transcript files. Rules: `skills/ccc-minutes-builder/references/transcripts.md`.
+
+## Edit reconciliation: after the secretary edits in Word
+
+Secretaries often finish the minutes directly in Word. A person's edit is
+not a confirmation, and unchanged text is not checked text, so the skill
+compares the edited copy with the draft it produced and reports only what
+needs attention:
+
+| Category | For example |
+|---|---|
+| **Blocking** | a deleted safety concern, decision or commitment; a changed figure, date, amount, agency, owner or name; a removed picture; an open question deleted without an answer |
+| **Review required** | rows the checker cannot pair with certainty (it asks rather than guesses); a removed source pointer; a filled placeholder; a reworded decision; new content with figures or names |
+| **Informational** | moved sections and rows, spelling fixes, rewording with the same facts |
+
+Rows are paired by hidden anchors the drafting step writes into Word, then
+by identical text, then by content words, accepted only as a clear mutual
+best match. Names, agencies and figures are left out of that comparison, so
+two HDB rows on different issues never pair just because both say HDB.
+
+Outputs in `review/`: `reconciliation.json`, `reconciliation.md`,
+`reviewed.docx` (one Word comment per open finding) and
+`semantic-requests.json`: reworded sentences for a meaning check by the
+volunteer's own assistant, whose answers can add a finding but never clear
+one. Answers are recorded with `review_resolve.py`; a fact needs evidence.
+
+The **review contract** behind this, an evidence ledger
+(`minutes-items.json`) with one record per row, stable IDs and states from
+`suggested` to `confirmed`, is described in
+[`references/review-contract.md`](skills/ccc-minutes-builder/references/review-contract.md).
+On the 20 labelled synthetic scenarios the engine reports every labelled
+finding with anchors and raises no alert on the harmless edits; see
+[`research/reconcile-eval.md`](research/reconcile-eval.md) for the numbers
+and their limits.
+
+## Enforcement hooks: the harness blocks the wrong action
+
+`SKILL.md` tells the model not to call minutes final while a placeholder
+remains. Instructions can be ignored; hooks cannot. The plugin's
+[`hooks/hooks.json`](plugins/ccc-minutes-builder/hooks/hooks.json) wires the
+same check into Claude Code at three points, and exit code `2` is what makes
+each one a block rather than a warning.
+
+| When | Hook event and script | What happens |
+| :- | :- | :- |
+| Before a `cp` or `mv` that would produce `final*.docx` | `PreToolUse` → `check_promote.py` | Exit 2: Claude Code cancels the command, so a dirty draft never becomes a final |
+| After any shell command | `PostToolUse` → `check_final_docx.py` | Exit 2: tells Claude straight away that a final on disk is unsafe (the command already ran, so this reports rather than prevents) |
+| When Claude tries to end its turn | `Stop` → `check_stop.py` | `decision: block`: Claude Code refuses to stop and sends Claude back to fix it |
+
+A final is unsafe when it is corrupt, has an unsupported document shape,
+contains unresolved placeholders or still carries a Word comment. Once
+`review/reconciliation.json` exists, a final is also unsafe unless it is the
+exact file last reconciled and no blocking finding is unresolved. On the
+`PostToolUse` hook, invalid hook JSON, an invalid folder or missing runtime
+packages also fail closed.
+
+The `Stop` hook is the backstop. However a final was written, a session
+cannot finish while one still carries a marker or a Word comment, or cannot
+be read, even on a retry. Claude always
+has a way out that needs no invented facts: rename the file back to a draft
+and tell the user what is missing. When no final is in the way, the same
+hook stops Claude once while blocking reconciliation findings are
+unresolved, so it has to tell the user about them. If the hook cannot run
+it lets Claude stop, so a broken install cannot trap the session.
+
+`check_promote.py` only recognises plain `cp` and `mv`. A script that writes
+`final.docx` directly is not stopped before it runs; the other two hooks
+catch it.
+
+All three check `final*.docx` in the **current working directory only** by
+default, including mixed-case filenames. Set `CCC_MINUTES_OUTPUT_DIR` to a
+dedicated output folder (absolute path, or relative to the hook's working
+directory) when final files live elsewhere. Drafts are left alone.
+
+These are marker, structure and reconciliation safeguards. They do **not** certify
 attendance, source maps, factual accuracy or committee approval. Always run
 `attendance_audit.py`, `lint_minutes.py --final`, and `row_audit.py
 --source-map` independently before manual signature review.
@@ -247,6 +384,24 @@ are not shipped. Auto-update is off by default for third-party
 marketplaces, so users also run `/plugin marketplace update` to see a new
 release. If you would rather every commit reach users, delete `version`
 from `plugin.json` and Claude Code will use the commit instead.
+
+**0.4.0** adds edit reconciliation and moves two rules into the harness.
+Behaviour changes for existing users:
+
+- the final-document hook also refuses a final that still has a Word
+  comment, and, once a reconciliation exists, a final that is not the file
+  last reconciled or that has an unresolved blocking finding;
+- a new `Stop` hook keeps Claude working while any `final*.docx` in scope is
+  still marked up or unreadable (fix it or rename it to a draft), and makes Claude report
+  unresolved blocking findings before it finishes a turn;
+- a new `PreToolUse` hook cancels a `cp`/`mv` that would promote a dirty
+  draft to `final*.docx`;
+- `lint_minutes.py --final` fails on any Word comment;
+- `attendance_audit.py --profile` (optional) checks names and titles against
+  the approved register; without it nothing changes;
+- new scripts: `reconcile_docx.py`, `annotate_docx.py`, `review_resolve.py`;
+  `SKILL.md` gains the evidence ledger and Phase 6, and the house style
+  gains rules for concerns and national policy discussions.
 
 **0.3.0** hardens the gates (#4). Behaviour changes for existing users:
 
@@ -313,6 +468,16 @@ symlink loops back into the plugin. The failures in
 regression test. Every entry in the failures log so far comes from synthetic
 stress tests, not real meetings.
 
+Edit reconciliation is measured by `tools/eval_reconcile.py` on 20 labelled
+synthetic scenarios, with and without the hidden anchors, and CI fails if
+recall with anchors drops below 100% or a harmless edit raises an alert. A
+file opened and saved in LibreOffice kept its anchors and comments and
+reconciled with no findings. A browser test drives the live demo at phone
+size. Whether Claude follows the skill is measured separately by agent evals
+(`claude plugin eval`), run before releases rather than in CI; see
+[`research/agent-eval.md`](research/agent-eval.md) for the results so far,
+which are few.
+
 ## Repository structure
 
 ```text
@@ -327,7 +492,9 @@ community-minutes-builder/
 ├── SECURITY.md                  # meeting-data handling
 ├── .claude-plugin/
 │   └── marketplace.json          # lists the plugin below
-├── .github/workflows/ci.yml      # py_compile + pytest on Python 3.10–3.12
+├── .github/workflows/
+│   ├── ci.yml                    # tests on 3.10–3.12, privacy, demo, plugin validation
+│   └── pages.yml                 # publishes the live demo
 ├── skills/
 │   └── ccc-minutes-builder/      # the skill itself
 │       ├── SKILL.md
@@ -335,27 +502,52 @@ community-minutes-builder/
 │       │   └── committee-profile.example.json
 │       ├── references/
 │       │   ├── house-style.md
-│       │   └── docx-mechanics.md
+│       │   ├── docx-mechanics.md
+│       │   ├── review-contract.md  # ledger, states, reconciliation, answers
+│       │   └── transcripts.md      # evidence rules for transcripts
 │       └── scripts/
 │           ├── docx_layout.py      # shared fail-closed document shape
+│           ├── docx_model.py       # tolerant reader for reconciliation
+│           ├── docx_comments.py    # Word comments and row anchors
+│           ├── minutes_model.py    # the review contract (ledger, answers)
+│           ├── facts.py            # figures, names, agencies, roles
+│           ├── reconcile.py        # the reconciliation engine
+│           ├── reconcile_docx.py   # its command line and outputs
+│           ├── annotate_docx.py    # anchors and question comments
+│           ├── review_resolve.py   # records an answer to a finding
 │           ├── preflight.py        # runtime dependency check
 │           ├── attendance_audit.py
-│           ├── check_final_docx.py   # the Phase 4 hook
+│           ├── check_final_docx.py   # the final-document hook
+│           ├── check_stop.py         # the Stop hook
 │           ├── lint_minutes.py
 │           ├── row_audit.py
-│           └── swap_slide_images.py
+│           ├── swap_slide_images.py
+│           └── transcript_windows.py # marker windows from a transcript
 ├── plugins/
 │   └── ccc-minutes-builder/
 │       ├── .claude-plugin/plugin.json
 │       ├── hooks/hooks.json
+│       ├── evals/                  # agent eval cases (claude plugin eval)
 │       └── skills/ccc-minutes-builder -> ../../../skills/ccc-minutes-builder
+├── demo/                         # the live browser demo (Pyodide)
+├── docs/
+│   └── volunteer-guide.md        # setup and standard request for secretaries
+├── portable/
+│   ├── README.md                 # using the generic version
+│   └── minutes-instructions.md   # GENERATED for any chat assistant
+├── tools/
+│   ├── build_portable.py         # builds portable/ from the skill
+│   ├── build_demo.py             # assembles the demo site
+│   ├── eval_reconcile.py         # measures reconciliation on the scenarios
+│   ├── make_eval_inputs.py       # synthetic files for agent eval cases
+│   └── score_portable_output.py  # checks a pasted reply from any assistant
 ├── research/
-│   └── failures.md               # observed failures, fixes and their tests
+│   ├── failures.md               # observed failures, fixes and their tests
+│   ├── reconcile-eval.md         # GENERATED reconciliation measurements
+│   └── agent-eval.md             # agent eval runs and how to run them
 └── tests/
-    ├── fixtures/                 # synthetic JSON + build.py (no binaries)
-    ├── test_gates.py
-    ├── test_hook.py
-    └── test_structure.py
+    ├── fixtures/                 # synthetic JSON, transcripts, scenarios.py, build.py
+    └── test_*.py
 ```
 
 The skill lives in `skills/ccc-minutes-builder/`. Paths inside `SKILL.md`,

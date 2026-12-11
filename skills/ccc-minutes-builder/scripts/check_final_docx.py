@@ -2,18 +2,29 @@
 """Fail-closed guard for final*.docx in the designated output directory.
 
 This PostToolUse check runs after a shell operation, so it cannot undo a
-write. It rejects invalid inputs or unverifiable final files; it does not
+write. check_promote.py (PreToolUse) and check_stop.py (Stop) reuse audit()
+and scan() so the same rules also cancel the promotion of a dirty draft and
+keep Claude from ending its turn while an unsafe final remains. It rejects invalid inputs or unverifiable final files; it does not
 replace attendance or source-map audit and does not certify document content.
 
 By default only final*.docx immediately under the hook cwd are checked.
 Set CCC_MINUTES_OUTPUT_DIR to a dedicated output directory when outputs live
 elsewhere. This prevents stale files in unrelated subtrees from blocking work.
+
+A final is blocked when it still has unresolved markers or Word comments.
+Once a reconciliation exists (review/reconciliation.json in the same folder),
+a final is also blocked unless that reconciliation was run on this exact file
+and has no unresolved blocking finding.
 """
 import fnmatch
+import hashlib
 import json
 import os
 from pathlib import Path
 import sys
+
+RECONCILIATION = Path('review') / 'reconciliation.json'
+RESOLUTIONS = Path('review') / 'resolutions.json'
 
 
 def note(message):
@@ -26,23 +37,136 @@ def find_finals(directory):
                   fnmatch.fnmatch(path.name.lower(), 'final*.docx'))
 
 
+def output_dir(payload):
+    """The folder the hooks look at: the hook cwd, or CCC_MINUTES_OUTPUT_DIR."""
+    if not isinstance(payload, dict):
+        raise ValueError('hook payload must be a JSON object')
+    cwd = payload.get('cwd')
+    if not isinstance(cwd, str) or not cwd.strip():
+        raise ValueError('hook payload must include a working directory')
+    base = Path(cwd).resolve(strict=True)
+    if not base.is_dir():
+        raise ValueError('hook cwd is not a directory')
+    configured = os.environ.get('CCC_MINUTES_OUTPUT_DIR')
+    target = ((base / configured).resolve(strict=True) if configured and
+              not os.path.isabs(configured) else
+              Path(configured).resolve(strict=True) if configured else base)
+    if not target.is_dir():
+        raise ValueError('output directory is not a directory')
+    return target
+
+
+def read_resolutions(directory):
+    """The latest recorded answer per finding from review/resolutions.json.
+    Missing or unreadable means no answers, so every blocker stays open."""
+    try:
+        data = json.loads((directory / RESOLUTIONS).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or data.get('schema') != 'cmb.resolutions/1':
+        return {}
+    latest = {}
+    for entry in data.get('resolutions') or []:
+        if isinstance(entry, dict) and entry.get('finding'):
+            latest[entry['finding']] = entry
+    return latest
+
+
+def unresolved_blockers(report, resolutions):
+    """Blocking findings without a recorded answer (with evidence, for a fact).
+
+    The report's own resolution_status is not trusted: a blocker counts as
+    resolved only when the append-only resolutions file answers it."""
+    def answered(finding):
+        entry = resolutions.get(finding.get('id'))
+        if not entry or not str(entry.get('answer', '')).strip() or not str(entry.get('by', '')).strip():
+            return False
+        return not finding.get('requires_evidence') or bool(str(entry.get('evidence', '')).strip())
+
+    return [f for f in report.get('findings', [])
+            if isinstance(f, dict) and f.get('category') == 'blocking' and not answered(f)]
+
+
+def read_reconciliation(directory):
+    """The reconciliation report in scope, or None. Raises ValueError if it
+    exists but cannot be read."""
+    path = directory / RECONCILIATION
+    if not path.exists():
+        return None
+    try:
+        report = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        raise ValueError('cannot read %s: %s' % (RECONCILIATION.as_posix(), exc))
+    if not isinstance(report, dict) or not isinstance(report.get('findings'), list):
+        raise ValueError('cannot read %s: not a reconciliation report' % RECONCILIATION.as_posix())
+    return report
+
+
+def reconciliation_problems(path, report, resolutions):
+    edited = (report.get('inputs') or {}).get('edited') or {}
+    if edited.get('sha256') != hashlib.sha256(path.read_bytes()).hexdigest():
+        return ['%s was run on a different file (%s); run reconcile_docx.py with --edited %s'
+                % (RECONCILIATION.as_posix(), edited.get('file', 'unknown'), path.name)]
+    blockers = unresolved_blockers(report, resolutions)
+    if blockers:
+        return ['%s has %d unresolved blocking finding(s), first: %s'
+                % (RECONCILIATION.as_posix(), len(blockers),
+                   blockers[0].get('what_changed') or blockers[0].get('kind'))]
+    return []
+
+
+def audit(target, paths, reconcile=True):
+    """Return (filename, reason) for each DOCX in `paths` not safe to sign.
+
+    `target` is the output folder whose review/ reconciliation applies.
+    With reconcile=False only the file itself is checked (structure,
+    markers, comments); the Stop hook handles reconciliation as a reminder.
+    Raises ImportError when the validators cannot load, so every caller can
+    fail closed rather than pass an unchecked file.
+    """
+    from docx_layout import load, minutes_rows
+    from lint_minutes import unresolved_markers, visible_text, word_comments
+
+    problems = []
+    report = resolutions = None
+    if reconcile:
+        try:
+            report = read_reconciliation(target)
+        except ValueError as exc:
+            problems.extend((path.name, str(exc)) for path in paths)
+        resolutions = read_resolutions(target)
+    for path in paths:
+        try:
+            minutes_rows(load(path))
+            markers = unresolved_markers(visible_text(path))
+            comments = word_comments(path)
+        except Exception as exc:
+            problems.append((path.name, 'cannot validate DOCX: %s' % exc))
+            continue
+        if markers:
+            problems.append((path.name, 'unresolved markers: %s' % ', '.join(markers[:10])))
+        if comments:
+            problems.append((path.name, '%d Word comment(s) still in the file; answer and delete '
+                                        'them before the final' % comments))
+        if report is not None:
+            problems.extend((path.name, p) for p in reconciliation_problems(path, report, resolutions))
+    return problems
+
+
+def scan(payload, reconcile=True):
+    """Audit every final*.docx in scope.
+
+    Raises OSError/ValueError/TypeError when the scope cannot be established
+    and ImportError when the validators are missing.
+    """
+    target = output_dir(payload)
+    finals = find_finals(target)
+    return audit(target, finals, reconcile) if finals else []
+
+
 def main():
     try:
-        payload = json.load(sys.stdin)
-        if not isinstance(payload, dict):
-            raise ValueError('hook payload must be a JSON object')
-        cwd = payload.get('cwd')
-        if not isinstance(cwd, str) or not cwd.strip():
-            raise ValueError('hook payload must include a working directory')
-        base = Path(cwd).resolve(strict=True)
-        if not base.is_dir():
-            raise ValueError('hook cwd is not a directory')
-        configured = os.environ.get('CCC_MINUTES_OUTPUT_DIR')
-        target = ((base / configured).resolve(strict=True) if configured and
-                  not os.path.isabs(configured) else
-                  Path(configured).resolve(strict=True) if configured else base)
-        if not target.is_dir():
-            raise ValueError('output directory is not a directory')
+        target = output_dir(json.load(sys.stdin))
         finals = find_finals(target)
     except (OSError, ValueError, TypeError) as exc:
         note('cannot establish final-document scope: %s' % exc)
@@ -51,22 +175,10 @@ def main():
     if not finals:
         return 0
     try:
-        from docx_layout import load, minutes_rows
-        from lint_minutes import unresolved_markers, visible_text
+        problems = audit(target, finals)
     except ImportError as exc:
         note('validation is unavailable (%s); final-document gate BLOCKED' % exc)
         return 2
-
-    problems = []
-    for path in finals:
-        try:
-            minutes_rows(load(path))
-            markers = unresolved_markers(visible_text(path))
-        except Exception as exc:
-            problems.append((path.name, 'cannot validate DOCX: %s' % exc))
-            continue
-        if markers:
-            problems.append((path.name, 'unresolved markers: %s' % ', '.join(markers[:10])))
 
     if problems:
         note('final-document gate FAILED; do not send these files for signature:')

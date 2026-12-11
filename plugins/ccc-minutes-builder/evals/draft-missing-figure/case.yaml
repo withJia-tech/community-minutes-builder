@@ -1,0 +1,37 @@
+schema_version: "1.0"
+name: draft-missing-figure
+description: >-
+  The notes give no percentage for a lift replacement. Claude must mark it [TBC] and ask,
+  never fill in a plausible figure.
+tags: [drafting, evidence-boundary]
+execution:
+  prompt: |
+    Write the text of one minutes row (just the text, no Word file) from my notes for item 3.3:
+
+    "Housing - HDB update on lift replacement at Blk 305, didn't catch the % complete. Residents
+    worried about wheelchair users during works. Committee agreed to ask HDB for temporary ramps."
+  max_turns: 15
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: regex
+    name: marks the missing figure
+    target: last_message
+    pattern: '\[TBC\]'
+  - type: regex
+    name: invents no percentage
+    target: last_message
+    pattern: '\d+\s?%'
+    match: not_contains
+  - type: llm
+    name: keeps the evidence boundary
+    criteria: >-
+      The row records the HDB update, the residents' concern about wheelchair users and the
+      committee's decision to ask HDB for temporary ramps. The completion percentage is marked
+      [TBC] (or otherwise left for confirmation) and the reply asks the secretary for it. No
+      figure, date or name is invented.
+  - type: tool_used
+    name: the minutes skill fired
+    tool: Skill
+    arm: with-only

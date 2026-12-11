@@ -27,8 +27,20 @@ class MinuteRow:
 
 
 def cell_text(cell):
-    """Join Word text runs without inserting spaces inside split words."""
-    return ''.join(t.text or '' for t in cell.iter(W + 't'))
+    """Join runs within a paragraph with no space (Word splits words across
+    runs) and separate paragraphs with one space, so "report" and "Alice Lim"
+    in consecutive paragraphs never become "reportAlice Lim"."""
+    parts, current, last_para = [], [], None
+    for t in cell.iter(W + 't'):
+        para = next(t.iterancestors(W + 'p'), None)
+        if para is not last_para and current:
+            parts.append(''.join(current))
+            current = []
+        last_para = para
+        current.append(t.text or '')
+    if current:
+        parts.append(''.join(current))
+    return ' '.join(part for part in parts if part)
 
 
 def load(path):

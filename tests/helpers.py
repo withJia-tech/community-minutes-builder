@@ -12,8 +12,9 @@ FIXTURES = Path(__file__).resolve().parent / 'fixtures'
 SKILL = REPO / 'skills' / 'ccc-minutes-builder'
 SCRIPTS = SKILL / 'scripts'
 
-if str(FIXTURES) not in sys.path:
-    sys.path.insert(0, str(FIXTURES))
+for _path in (FIXTURES, SCRIPTS):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 needs_poppler = pytest.mark.skipif(
     shutil.which('pdftotext') is None or shutil.which('pdfinfo') is None,

@@ -2,12 +2,19 @@
 """Compare a minutes attendance table with a confirmed evidence ledger.
 
 Usage:
-    python attendance_audit.py draft.docx --evidence attendance.json
+    python attendance_audit.py draft.docx --evidence attendance.json \
+        [--profile committee-profile.json]
 
 The evidence JSON maps the three attendance categories to people. Each person
 may be a name string or an object with `name` and optional `title` fields.
 The script reports category counts, missing or extra people, duplicates,
 spelling/capitalisation differences, category conflicts and title conflicts.
+
+Agreement is not confirmation: the minutes and the evidence can both carry
+the same wrong name if both were copied from one mistaken source. With
+--profile, names and titles are also checked against the approved register:
+a known misspelling or an unapproved title blocks, and a name the register
+does not know is a warning (PASS WITH WARNINGS).
 """
 import argparse
 import json
@@ -16,6 +23,8 @@ import sys
 import zipfile
 
 from lxml import etree
+
+from facts import title_conflicts
 
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
@@ -111,21 +120,68 @@ def index(people, side, blockers):
     return out
 
 
+def load_register(path):
+    """Approved names from the committee profile: {name key: (name, titles)}
+    and {alias key: approved name}. Fails closed on a malformed profile."""
+    with open(path, encoding='utf-8') as f:
+        profile = json.load(f)
+    people = profile.get('people') if isinstance(profile, dict) else None
+    if not isinstance(people, list):
+        raise ValueError('the profile needs a "people" list to check attendance against')
+    register, aliases = {}, {}
+    for person in people:
+        if not isinstance(person, dict) or not clean(person.get('name')):
+            raise ValueError('each profile person needs a name')
+        titles, known_wrong = person.get('titles', []), person.get('aliases', [])
+        if not isinstance(titles, list) or not isinstance(known_wrong, list):
+            raise ValueError('titles and aliases must be lists for %s' % person['name'])
+        name = clean(person['name'])
+        register[key(name)] = (name, [clean(t) for t in titles if clean(t)])
+        for alias in known_wrong:
+            aliases[key(alias)] = name
+    return register, aliases
+
+
+def register_findings(people, register, aliases):
+    """The minutes and the evidence can agree and both be wrong. Check the
+    names and titles in the minutes against the approved register."""
+    blockers, warnings = [], []
+    for person in people:
+        person_key = key(person['name'])
+        if person_key not in register and person_key in aliases:
+            blockers.append('%r is a known misspelling in the approved register; the approved '
+                            'name is %r' % (person['name'], aliases[person_key]))
+        elif person_key not in register:
+            warnings.append('%r is not in the approved register; confirm the spelling and title'
+                            % person['name'])
+        else:
+            _, titles = register[person_key]
+            if title_conflicts(clean(person['title']), titles):
+                blockers.append('%r has title %r, which is not an approved title (%s)'
+                                % (person['name'], person['title'], ', '.join(titles)))
+    return blockers, warnings
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('docx')
     ap.add_argument('--evidence', required=True,
                     help='confirmed attendance JSON extracted from the current source')
+    ap.add_argument('--profile', help='committee profile: also check names and titles against '
+                                      'the approved register')
     a = ap.parse_args()
 
-    blockers = []
+    blockers, warnings = [], []
     try:
         actual_people = attendance_rows(a.docx)
         expected_people = evidence_rows(a.evidence)
+        register = load_register(a.profile) if a.profile else None
     except (OSError, ValueError, zipfile.BadZipFile, etree.XMLSyntaxError) as exc:
         print('OVERALL VERDICT: FAIL')
         print('BLOCKER  %s' % exc)
         return 1
+    if register is not None:
+        blockers, warnings = register_findings(actual_people, *register)
 
     actual = index(actual_people, 'minutes', blockers)
     expected = index(expected_people, 'evidence', blockers)
@@ -164,7 +220,14 @@ def main():
         print('\nOVERALL VERDICT: FAIL')
         for item in blockers:
             print('BLOCKER  %s' % item)
+        for item in warnings:
+            print('WARN  %s' % item)
         return 1
+    if warnings:
+        print('\nOVERALL VERDICT: PASS WITH WARNINGS')
+        for item in warnings:
+            print('WARN  %s' % item)
+        return 0
     print('\nOVERALL VERDICT: PASS')
     return 0
 
