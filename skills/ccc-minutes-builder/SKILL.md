@@ -59,7 +59,8 @@ Read `references/house-style.md` before writing any prose, the matched
 forum file (see "Forum format") before Phase 1,
 `references/docx-mechanics.md` before touching the .docx,
 `references/transcripts.md` when a meeting transcript is supplied,
-`references/attendance-sheet.md` when the attendance sheet is a photo or scan, and
+`references/attendance-sheet.md` when the attendance sheet is a photo or scan,
+`references/placing.md` when notes, a transcript or a recap must be sorted under the standing headers, and
 `references/review-contract.md` before writing the evidence ledger or
 reconciling an edited file.
 <!-- /claude-only -->
@@ -195,7 +196,10 @@ this step buries the problems inside fluent prose.
    `references/transcripts.md` and run `scripts/transcript_windows.py`
    with the secretary's markers. Only marker windows may feed the draft;
    unmarked stretches go in the discrepancy list for the drafter to decide.
-   A `FAIL` blocks drafting from the transcript.
+   A `FAIL` blocks drafting from the transcript. When the drafter has no
+   markers, or gives notes or a recap to sort, follow `references/placing.md`
+   instead: every unit is placed under a standing header or skipped with a
+   reason, and `scripts/place_check.py` decides what is placed.
 <!-- claude-only -->
 8. **Evidence ledger**: write `minutes-items.json` (schema `cmb.items/1`,
    described in `references/review-contract.md`), one record per minutes row

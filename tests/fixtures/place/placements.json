@@ -1,0 +1,42 @@
+{
+  "schema": "cmb.place/1",
+  "forum": "ccmc",
+  "items": [
+    {"id": "P-01", "units": ["U-002"], "section": "1.1", "remark": "Info",
+     "reason": "states when the meeting started and who chaired",
+     "fields": {"time": "8.05pm", "chaired_by": "Alice Lim"},
+     "quote": "Meeting started 8.05pm, chaired by Chairman"},
+    {"id": "P-02", "units": ["U-003"], "section": "2", "remark": "Info",
+     "reason": "adoption of the last minutes",
+     "fields": {"proposer": "Benjamin Tan", "seconder": "Chloe Ng"},
+     "quote": "proposed by Mr Benjamin Tan, seconded by Ms Chloe Ng"},
+    {"id": "P-03", "units": ["U-004"], "section": "4.past", "remark": "Info",
+     "reason": "an event already held, with thanks",
+     "fields": {"event": "Lantern Walk", "date": "Saturday 12 September 2026", "time": "7.00pm to 9.30pm"},
+     "quote": "Lantern Walk held on Saturday 12 September 2026"},
+    {"id": "P-04", "units": ["U-005"], "section": "6.payment", "remark": "Approved",
+     "reason": "Treasurer sought approval for a payment",
+     "fields": {"amount": "$8,450.00", "payee": "Bright Events", "approval": "Committee approved"},
+     "quote": "Treasurer sought approval to pay $8,450.00"},
+    {"id": "P-05", "units": ["U-006"], "section": "6.contribution", "remark": "Approved",
+     "reason": "money to another grassroots organisation",
+     "fields": {"recipient": "WEC"},
+     "quote": "Contribution to the WEC"},
+    {"id": "P-06", "units": ["U-007"], "section": "4.upcoming", "alt_sections": ["8.programme"], "remark": "Info",
+     "reason": "an event ahead, but the notes also tie it to the Programme committee",
+     "fields": {"event": "Mooncake tasting", "date": "next Friday"},
+     "quote": "Mooncake tasting next Friday"},
+    {"id": "P-07", "units": ["U-008"], "section": "none", "remark": "Info",
+     "reason": "a resident question with no matching standing section or answer",
+     "fields": {},
+     "quote": "asked about the lift upgrading at Block 9"},
+    {"id": "P-08", "units": ["U-010"], "section": "12", "remark": "All",
+     "reason": "end time and next meeting",
+     "fields": {"time": "9.40pm", "next_meeting": "Thursday 15 October 2026"},
+     "quote": "Meeting ended 9.40pm"}
+  ],
+  "skipped": [
+    {"units": ["U-001"], "why": "synthetic-data banner, not meeting content"},
+    {"units": ["U-009"], "why": "pleasantry"}
+  ]
+}

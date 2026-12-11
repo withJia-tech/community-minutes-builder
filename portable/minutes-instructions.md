@@ -216,7 +216,10 @@ this step buries the problems inside fluent prose.
    `references/transcripts.md` and run `scripts/transcript_windows.py`
    with the secretary's markers. Only marker windows may feed the draft;
    unmarked stretches go in the discrepancy list for the drafter to decide.
-   A `FAIL` blocks drafting from the transcript.
+   A `FAIL` blocks drafting from the transcript. When the drafter has no
+   markers, or gives notes or a recap to sort, follow `references/placing.md`
+   instead: every unit is placed under a standing header or skipped with a
+   reason, and `scripts/place_check.py` decides what is placed.
 
 Output as a short table: item, what was found, what the drafter must decide.
 
