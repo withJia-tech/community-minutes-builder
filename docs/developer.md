@@ -509,6 +509,7 @@ community-minutes-builder/
 ├── docs/
 │   ├── volunteer-guide.md        # setup and standard request for secretaries
 │   ├── developer.md              # this file
+│   ├── reference.md              # one page: memory, packages, controls, evals
 │   └── release-checklist.md      # mandatory release gates
 ├── portable/
 │   ├── README.md                 # using the generic version

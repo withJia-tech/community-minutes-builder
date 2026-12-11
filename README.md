@@ -110,7 +110,8 @@ resemblance to real minutes, people or meetings is coincidental.
 
 ## For developers
 
-[`docs/developer.md`](docs/developer.md) covers how the checks work, running
+[`docs/reference.md`](docs/reference.md) is a one-page list of the memory,
+packages, controls and evaluations the skill uses. [`docs/developer.md`](docs/developer.md) covers how the checks work, running
 them directly, the enforcement hooks, edit reconciliation, transcripts,
 tailoring for your committee, releases, validation and the repository
 layout. Contributions: [`CONTRIBUTING.md`](CONTRIBUTING.md). Licence: MIT.
