@@ -16,9 +16,6 @@
 - **Appointment before name** on first mention in a sentence where the
   appointment carries weight: *"Assistant Secretary, Mr A B, proposed…"*,
   *"Adviser, Mr C D, asked…"*.
-- **Political office holders** are written by their committee role, not their
-  ministerial title. Raw notes may abbreviate ("MOS"); the minutes say
-  *"Adviser, Mr [full name]"*.
 - Do not carry honorific guesses. If a handwritten name's title or spelling
   is uncertain, ask.
 
@@ -66,48 +63,6 @@ out and the check is off. A ready-to-copy file is in
 Replace the example values with approved evidence. Treat aliases as spellings
 that must not appear in the final document, not as permission to rewrite a
 name without review.
-
-## Who appears in the attendance block
-
-Committee members and the constituency office and agency representatives.
-Members of *other* committees who signed the sheet as guests do not belong
-in the roster — In Attendance stops at agency and office representatives.
-They may still be named in the body where the Chairman thanked them.
-
-## Agency paragraphs
-
-Two sentences is the working target. Structure:
-
-1. Who presented and what they covered.
-2. The concern, the commitment, or the follow-up owed.
-
-Then the standing pointer: *"Please refer to the [agency] slide deck for
-more information."*
-
-Use bullets instead of a second sentence when a single report generated
-several distinct follow-ups — a reader scanning for what their committee
-owes should not have to parse a paragraph.
-
-**Example — too much**
-
-> Ms F from NEA shared the following update: (1) Dengue Situation Report —
-> from 1 January to 9 July, Singapore recorded 1,380 cases, the district 223
-> cases, and the constituency 21 cases (8 new). Cases were recorded at [six
-> addresses]. (2) Common Breeding Habitats — 8 detected, at [three
-> addresses]. (3) High-Rise Littering — [five surveillance periods listed]…
-
-**Example — right**
-
-> Ms F from NEA highlighted that the constituency recorded 21 dengue cases
-> from 1 January to 9 July, of which 8 are new, with one active cluster at
-> [road], and cautioned that the peak dengue period is approaching. She also
-> reported a high-rise littering act captured at [block] which is under
-> investigation; Adviser, Mr Z, asked for the hit rates for the spots that
-> have been identified, and NEA will respond.
-
-The second keeps the rising trend, the cluster, the seasonal warning, the
-enforcement result, and the question a Minister asked that is still owed an
-answer. The addresses and sub-counts are on the slide.
 
 ## Concerns and follow-ups: four parts
 

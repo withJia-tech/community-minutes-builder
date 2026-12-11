@@ -1,8 +1,11 @@
 # Volunteer guide: writing the minutes with your own AI
 
 The minutes rotate between volunteers, and each of us uses our own AI
-account. This guide keeps the result the same whoever writes it: the same
-skill, the same committee profile, the same request, the same checks.
+account. Left alone, that gives two problems: the minutes read differently
+each month, and whoever's turn it is re-checks names, dates, figures and
+carried-forward items by hand, relearning the job each time. This guide keeps
+the result the same whoever writes it: the same skill, the same committee
+profile, the same request, the same checks.
 
 The skill drafts and checks. It does not approve. A script `PASS` is not the
 committee's approval; the chair and the committee still decide.
@@ -23,7 +26,7 @@ anything a checked final.
 
 Everyone else: the committee's checker (one volunteer with Python, until the
 browser checker is ready) runs the checks on your Word file and the two JSON
-files. See "Run the checks directly" in the README.
+files. See "Run the checks directly" in [the developer reference](developer.md).
 
 ## 2. Use the shared committee profile
 

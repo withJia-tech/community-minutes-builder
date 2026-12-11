@@ -1,0 +1,14 @@
+{
+  "schema": "cmb.place/1",
+  "forum": "ccmc",
+  "items": [
+    {"id": "P-01", "units": ["U-002", "U-003"], "section": "10", "remark": "All",
+     "reason": "a spoken warning not in the slides, with an ask of every member",
+     "fields": {},
+     "quote": "scammers now call residents pretending to be from the CC"}
+  ],
+  "skipped": [
+    {"units": ["U-001"], "why": "procedural introduction"},
+    {"units": ["U-004"], "why": "acknowledgement only"}
+  ]
+}

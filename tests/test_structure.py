@@ -168,3 +168,43 @@ def test_version_is_set_in_plugin_json_only():
     for entry, root in plugin_roots():
         assert 'version' not in entry, '%s: set version in plugin.json only' % entry['name']
         assert load_json(root / '.claude-plugin' / 'plugin.json').get('version')
+
+
+# --- forum layer ------------------------------------------------------------------
+
+FORUMS = SKILL / 'references' / 'forums'
+
+
+def test_every_forum_file_says_its_examples_are_illustrations():
+    files = sorted(p for p in FORUMS.glob('*.md') if p.name != 'index.md')
+    assert files, 'expected at least one forum file'
+    for path in files:
+        head = path.read_text(encoding='utf-8')[:600]
+        assert 'Illustration only' in head and 'coincidental' in head, (
+            '%s must open with the illustration-only disclaimer' % path.name)
+
+
+def test_core_rules_stay_forum_neutral():
+    # CCC-only conventions belong in references/forums/ccc.md, not the shared core.
+    for path in (SKILL / 'SKILL.md', SKILL / 'references' / 'house-style.md'):
+        text = path.read_text(encoding='utf-8')
+        for term in ('birthday', 'Political office holders', 'Who appears in the attendance block'):
+            assert term not in text, '%s still carries a CCC-only rule: %r' % (path.name, term)
+
+
+def test_forum_register_and_forum_files_agree():
+    register = (FORUMS / 'index.md').read_text(encoding='utf-8')
+    named = set(re.findall(r'`([\w-]+\.md)`', register))
+    present = {p.name for p in FORUMS.glob('*.md')
+               if p.name != 'index.md' and not p.name.startswith('_')}
+    assert named == present, 'register names %s, folder has %s' % (sorted(named), sorted(present))
+
+
+def test_corpus_tracks_only_its_readme_ignore_file_and_folder_markers():
+    # corpus/ holds real minutes on the user's machine; nothing else may be tracked.
+    import subprocess
+    out = subprocess.run(['git', 'ls-files', 'corpus'], cwd=REPO, capture_output=True,
+                         text=True, check=True).stdout.split()
+    allowed = {'corpus/.gitignore', 'corpus/README.md'}
+    stray = [f for f in out if f not in allowed and not f.endswith('/.gitkeep')]
+    assert not stray, 'real minutes must never be committed: %s' % stray
