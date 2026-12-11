@@ -33,4 +33,4 @@ are on the same rules.
 A browser checker that runs the same checks on your own computer, with no
 installation and no upload, so any secretary can check their own file. Until
 then, one volunteer with Python runs the checks for everyone (see "Run the
-checks directly" in the main README).
+checks directly" in [docs/developer.md](../docs/developer.md)).

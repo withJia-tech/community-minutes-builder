@@ -23,7 +23,7 @@ anything a checked final.
 
 Everyone else: the committee's checker (one volunteer with Python, until the
 browser checker is ready) runs the checks on your Word file and the two JSON
-files. See "Run the checks directly" in the README.
+files. See "Run the checks directly" in [the developer reference](developer.md).
 
 ## 2. Use the shared committee profile
 
