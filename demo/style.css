@@ -343,3 +343,4 @@ body.get .lede { color: var(--ink); }
 .back li { margin-bottom: 6px; }
 .back p { margin: 0; }
 h2.others { font-size: 1.15rem; margin: 0 0 10px; color: var(--muted); }
+.doors-one { grid-template-columns: minmax(280px, 640px); }

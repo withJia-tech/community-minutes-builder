@@ -55,8 +55,8 @@
       </div>
     </section>
 
-    <h2 class="others">Other ways</h2>
-    <div class="doors">
+    <h2 class="others">Another way</h2>
+    <div class="doors doors-one">
       <section class="door" id="any-ai" aria-labelledby="h-any">
         <p class="tag tag-limited">Drafting only</p>
         <h2 id="h-any">Any other AI</h2>
@@ -74,24 +74,11 @@
         <p class="note warn"><strong>Honest limit:</strong> these assistants can't run the checks, so nothing checks the names, dates and figures for you on this door. The AI is told never to say PASS or FAIL. A checker that runs in your browser is planned.</p>
       </section>
 
-      <section class="door" id="claude-code" aria-labelledby="h-code">
-        <p class="tag tag-good">If you already use it</p>
-        <h2 id="h-code">Claude Code</h2>
-        <p class="sub">Adds a guard that won't let unchecked minutes be called final. It needs some software installed on your computer first.</p>
-        <ol class="steps">
-          <li>In Claude Code, paste:
-            <pre><code>/plugin marketplace add withJia-tech/community-minutes-builder</code></pre></li>
-          <li>Then paste:
-            <pre><code>/plugin install ccc-minutes-builder@community-minutes-builder</code></pre></li>
-          <li>Open the folder with the meeting files and paste the same request as above.</li>
-        </ol>
-        <p class="note"><a href="https://github.com/withJia-tech/community-minutes-builder/blob/main/docs/developer.md#install">Setup notes</a> cover the software it needs and how to update.</p>
-      </section>
     </div>
   </main>
 
   <footer class="site">
-    <p>Rules version {{VERSION}}. Everyone on the same version gets minutes that read the same. Source: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>. Want to see the checks first? Try the <a href="./">live demo</a>.</p>
+    <p>Rules version {{VERSION}}. Everyone on the same version gets minutes that read the same. Source: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>. Want to see the checks first? Try the <a href="./">live demo</a>. Developers using Claude Code: see the <a href="https://github.com/withJia-tech/community-minutes-builder/blob/main/docs/developer.md#install">install notes</a>.</p>
   </footer>
   <script>
     document.querySelectorAll('button.copy').forEach(function (b) {

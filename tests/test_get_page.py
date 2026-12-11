@@ -20,16 +20,15 @@ def test_get_page_has_three_doors_and_its_downloads(tmp_path):
                           / 'plugin.json').read_text(encoding='utf-8'))['version']
     page = (site / 'get.html').read_text(encoding='utf-8')
     assert '{{' not in page and 'version %s' % version in page
-    for door in ('id="claude-code"', 'id="claude-app"', 'id="any-ai"'):
-        assert door in page
-    # The Claude app is the start-here door, ahead of the other two.
-    assert page.index('id="claude-app"') < page.index('id="any-ai"') < page.index('id="claude-code"')
+    # Two volunteer doors: the Claude app first, then any other AI.
+    # Claude Code is a developer route and lives in docs/developer.md.
+    assert page.index('id="claude-app"') < page.index('id="any-ai"')
+    assert 'id="claude-code"' not in page and 'developer.md#install' in page
     assert 'Start here' in page and 'Copy the request' in page
     # One person, one flow: no check files, install prerequisites or second person.
     for jargon in ('.json', 'Poppler', 'Python', 'reload-plugins', 'hooks', 'helper'):
         assert jargon not in page, jargon
-    assert '/plugin marketplace add withJia-tech/community-minutes-builder' in page
-    assert '/plugin install ccc-minutes-builder@community-minutes-builder' in page
+    assert '/plugin' not in page
     assert 'Illustrative only' in page
     assert 'get.html' in (site / 'index.html').read_text(encoding='utf-8')
 
