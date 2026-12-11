@@ -88,3 +88,34 @@ def test_the_eval_units_feed_place_check(tmp_path):
     assert r.returncode == 0, r.stdout
     s = tool('score_placement.py', tmp_path / 'placed.json', tmp_path / 'answer.json')
     assert 'PLACED CORRECTLY: 1 of 11' in s.stdout and s.stdout.count('ERROR') == 10
+
+
+# --- Failure 16: the Remarks column leaked into the text (synthetic) ---------
+
+REMARKS = FIXTURES / 'place' / 'minutes-ccmc-remarks.txt'
+
+
+def build_remarks(tmp_path):
+    r = tool('make_placement_eval.py', REMARKS, '--out-dir', tmp_path)
+    assert r.returncode == 0, r.stdout
+    units = json.loads((tmp_path / 'units.json').read_text())['units']
+    return {u['text'].split()[0]: u for u in units}
+
+
+def test_failure_16_a_remark_one_space_from_the_text_stays_out_of_it(tmp_path):
+    """A long line runs up to the Remarks column, and pdftotext leaves one
+    space: the remark word used to land inside the seconder's name."""
+    units = build_remarks(tmp_path)
+    minutes = units['Mr']
+    assert 'Mdm Farah Hashim seconded' in minutes['text']
+    assert 'Info' not in minutes['text'] and minutes['remark'] == 'Info'
+
+
+def test_failure_16_true_positive_remark_words_in_a_sentence_stay(tmp_path):
+    """The same word inside a sentence is text, not a remark, and every row
+    still gets its column remark."""
+    units = build_remarks(tmp_path)
+    assert 'noted that All payments' in units['Members']['text']
+    assert units['Members']['remark'] == 'Info'
+    assert [units[k]['remark'] for k in ('Statement', 'Budget', 'Refund')] == ['Approved'] * 3
+    assert not any('Approved' in u['text'] for u in units.values())
