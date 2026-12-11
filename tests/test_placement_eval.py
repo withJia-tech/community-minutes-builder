@@ -30,9 +30,10 @@ def test_numbering_headings_and_remarks_are_stripped(tmp_path):
     units, answer = build(tmp_path)
     assert len(units) == 11 and set(answer.values()) == {'1', '2', '4', '6', '8', '10', '11', '12'}
     text = ' '.join(u['text'] for u in units)
-    for leak in ('CHAIRMAN', 'TREASURER', 'Approved', 'Remarks', '6.1', 'NIL'):
+    for leak in ('CHAIRMAN', 'TREASURER', 'Approved', 'Remarks', '6.1', 'NIL', 'Restricted'):
         assert leak not in text
     assert 'The Committee approved the payment.' in text      # content words stay
+    assert 'for a well attended walk' in text                 # a page marking mid-row is dropped
 
 
 def test_the_same_seed_gives_the_same_order(tmp_path):

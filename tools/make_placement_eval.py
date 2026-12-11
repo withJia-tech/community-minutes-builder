@@ -27,12 +27,15 @@ ROW = re.compile(r'^\s*(\d{1,2}(?:\.\d{1,2}){1,3})\s{2,}(\S.*)$')
 TOP = re.compile(r'^\s*\d{1,2}\s{2,}[A-Z][A-Z\'’&,() -]+$')
 REMARK = re.compile(r'\s{2,}(Info|Approved|All)\s*$')
 MIN_WORDS = 6
+MARKING = re.compile(r'^\s*(restricted|confidential|official(?:\s*\(closed\))?|sensitive.*|page \d+.*)\s*$', re.I)
 
 
 def rows(text):
     """(number, text) for each numbered row, continuation lines joined."""
     out, current = [], None
     for line in text.splitlines():
+        if MARKING.match(line):
+            continue           # page header or footer, not content
         m = ROW.match(line)
         if m:
             current = [m.group(1), REMARK.sub('', m.group(2)).strip()]
