@@ -247,20 +247,27 @@ Nothing bracketed reaches the Chairman for signature. Flags belong in the
 chat and in the reconciliation list, never in the document that gets signed.
 
 <!-- claude-only -->
-When this skill is installed as a Claude Code plugin, a hook enforces this
-step: after each shell command, `scripts/check_final_docx.py` checks `final*.docx` immediately inside the working folder, or the
-explicit `CCC_MINUTES_OUTPUT_DIR`, and blocks on structural or marker
-failures, on any Word comment, and, once `review/reconciliation.json` exists,
-on a final that is not the exact file last reconciled or that still has an
-unresolved blocking finding. It does not recursively scan arbitrary
-subfolders. Drafts are not checked. If the hook blocks, resolve the item with
-the drafter or keep the document as a draft; never strip a marker or delete a
-comment just to get past it. The hook runs after the file is written and
-cannot undo it, so when it blocks a final you just wrote, rename that file
-back to a draft name (or delete the copy) and say so: a blocked file must
-never be left looking final. A second hook stops you from ending a turn,
-once, while blocking findings are unresolved: when it fires, tell the user
-what is still blocking.
+When this skill is installed as a Claude Code plugin, hooks enforce this
+step on `final*.docx` immediately inside the working folder, or the explicit
+`CCC_MINUTES_OUTPUT_DIR` (drafts and subfolders are not checked). A final is
+unsafe when it has structural or marker failures, any Word comment, or, once
+`review/reconciliation.json` exists, is not the exact file last reconciled or
+still has an unresolved blocking finding.
+
+- A `cp`/`mv` that would turn an unsafe draft into a final is cancelled
+  before it runs (`scripts/check_promote.py`).
+- After each shell command, `scripts/check_final_docx.py` reports any unsafe
+  final. It cannot undo the write, so when it blocks a final you just wrote,
+  rename that file back to a draft name (or delete the copy) and say so: a
+  blocked file must never be left looking final.
+- You cannot end your turn while a final still has a marker or comment, or
+  cannot be read (`scripts/check_stop.py`). The same hook also stops you
+  once while blocking reconciliation findings are unresolved: tell the user
+  what is still blocking.
+
+If a hook blocks, resolve the item from the source records, or keep the
+document as a draft and tell the user what is missing. Never strip a marker,
+delete a comment or invent a fact just to get past it.
 
 Before releasing a final, install runtime dependencies and run
 `python scripts/preflight.py`. The plugin does not install dependencies.

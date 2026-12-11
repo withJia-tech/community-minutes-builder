@@ -2,7 +2,9 @@
 """Fail-closed guard for final*.docx in the designated output directory.
 
 This PostToolUse check runs after a shell operation, so it cannot undo a
-write. It rejects invalid inputs or unverifiable final files; it does not
+write. check_promote.py (PreToolUse) and check_stop.py (Stop) reuse audit()
+and scan() so the same rules also cancel the promotion of a dirty draft and
+keep Claude from ending its turn while an unsafe final remains. It rejects invalid inputs or unverifiable final files; it does not
 replace attendance or source-map audit and does not certify document content.
 
 By default only final*.docx immediately under the hook cwd are checked.
@@ -113,31 +115,27 @@ def reconciliation_problems(path, report, resolutions):
     return []
 
 
-def main():
-    try:
-        target = output_dir(json.load(sys.stdin))
-        finals = find_finals(target)
-    except (OSError, ValueError, TypeError) as exc:
-        note('cannot establish final-document scope: %s' % exc)
-        return 2
+def audit(target, paths, reconcile=True):
+    """Return (filename, reason) for each DOCX in `paths` not safe to sign.
 
-    if not finals:
-        return 0
-    try:
-        from docx_layout import load, minutes_rows
-        from lint_minutes import unresolved_markers, visible_text, word_comments
-    except ImportError as exc:
-        note('validation is unavailable (%s); final-document gate BLOCKED' % exc)
-        return 2
+    `target` is the output folder whose review/ reconciliation applies.
+    With reconcile=False only the file itself is checked (structure,
+    markers, comments); the Stop hook handles reconciliation as a reminder.
+    Raises ImportError when the validators cannot load, so every caller can
+    fail closed rather than pass an unchecked file.
+    """
+    from docx_layout import load, minutes_rows
+    from lint_minutes import unresolved_markers, visible_text, word_comments
 
     problems = []
-    try:
-        report = read_reconciliation(target)
-    except ValueError as exc:
-        report = None
-        problems.extend((path.name, str(exc)) for path in finals)
-    resolutions = read_resolutions(target)
-    for path in finals:
+    report = resolutions = None
+    if reconcile:
+        try:
+            report = read_reconciliation(target)
+        except ValueError as exc:
+            problems.extend((path.name, str(exc)) for path in paths)
+        resolutions = read_resolutions(target)
+    for path in paths:
         try:
             minutes_rows(load(path))
             markers = unresolved_markers(visible_text(path))
@@ -152,6 +150,35 @@ def main():
                                         'them before the final' % comments))
         if report is not None:
             problems.extend((path.name, p) for p in reconciliation_problems(path, report, resolutions))
+    return problems
+
+
+def scan(payload, reconcile=True):
+    """Audit every final*.docx in scope.
+
+    Raises OSError/ValueError/TypeError when the scope cannot be established
+    and ImportError when the validators are missing.
+    """
+    target = output_dir(payload)
+    finals = find_finals(target)
+    return audit(target, finals, reconcile) if finals else []
+
+
+def main():
+    try:
+        target = output_dir(json.load(sys.stdin))
+        finals = find_finals(target)
+    except (OSError, ValueError, TypeError) as exc:
+        note('cannot establish final-document scope: %s' % exc)
+        return 2
+
+    if not finals:
+        return 0
+    try:
+        problems = audit(target, finals)
+    except ImportError as exc:
+        note('validation is unavailable (%s); final-document gate BLOCKED' % exc)
+        return 2
 
     if problems:
         note('final-document gate FAILED; do not send these files for signature:')

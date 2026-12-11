@@ -1,6 +1,17 @@
 {
-  "description": "Block final*.docx minutes that still carry [TBC] or other unresolved markers, Word comments, or unresolved reconciliation blockers; remind Claude to report open blockers before it stops.",
+  "description": "Block unsafe final*.docx minutes (unresolved markers, Word comments, unreconciled edits) at three points: before a draft is copied or renamed to final, after any shell command that leaves one behind, and before Claude ends its turn. The Stop hook also reminds Claude once to report open reconciliation blockers.",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_promote.py"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Bash",

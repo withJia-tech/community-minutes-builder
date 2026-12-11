@@ -117,13 +117,20 @@ cannot be completed from the available evidence.
 /plugin install ccc-minutes-builder@community-minutes-builder
 ```
 
+The first command registers this repository as a marketplace: Claude Code
+reads `.claude-plugin/marketplace.json`, which lists one plugin and where it
+lives. The second installs that plugin (`name@marketplace`), which loads
+`plugins/ccc-minutes-builder/.claude-plugin/plugin.json`, the skill and
+`hooks/hooks.json`. Restart or run `/reload-plugins` if the hooks don't show
+in `/hooks` straight away.
+
 On Claude Code 2.1.275 or later, one line does both:
 
 ```text
 /plugin install ccc-minutes-builder --marketplace withJia-tech/community-minutes-builder
 ```
 
-The plugin adds the skill and final-document hook; it does **not** install
+The plugin adds the skill and the three enforcement hooks; it does **not** install
 Python packages, Poppler or an Office renderer. Install these separately
 in a host where running local scripts is permitted.
 
@@ -294,27 +301,44 @@ finding with anchors and raises no alert on the harmless edits; see
 [`research/reconcile-eval.md`](research/reconcile-eval.md) for the numbers
 and their limits.
 
-## Hooks: scoped, fail-closed safeguards
+## Enforcement hooks: the harness blocks the wrong action
 
-The plugin's `PostToolUse` command checks `final*.docx` files in the **current
-working directory only** by default, including mixed-case filenames. Set
-`CCC_MINUTES_OUTPUT_DIR` to a dedicated output folder (absolute path, or
-relative to the hook's working directory) when final files live elsewhere.
-It does not recursively inspect the entire repository or unrelated work.
+`SKILL.md` tells the model not to call minutes final while a placeholder
+remains. Instructions can be ignored; hooks cannot. The plugin's
+[`hooks/hooks.json`](plugins/ccc-minutes-builder/hooks/hooks.json) wires the
+same check into Claude Code at three points, and exit code `2` is what makes
+each one a block rather than a warning.
 
-If a final file is corrupt, has an unsupported document shape, contains
-unresolved placeholders or still carries a Word comment, the hook returns
-exit code `2` and reports the failure. Once `review/reconciliation.json`
-exists, a final is also refused unless it is the exact file last reconciled
-and no blocking finding is unresolved. Invalid hook JSON, an invalid folder,
-or missing runtime packages also fail closed. Drafts are left alone. The
-check runs **after** a shell operation, so exit code `2` warns the host but
-does not undo or delete a file.
+| When | Hook event and script | What happens |
+| :- | :- | :- |
+| Before a `cp` or `mv` that would produce `final*.docx` | `PreToolUse` → `check_promote.py` | Exit 2: Claude Code cancels the command, so a dirty draft never becomes a final |
+| After any shell command | `PostToolUse` → `check_final_docx.py` | Exit 2: tells Claude straight away that a final on disk is unsafe (the command already ran, so this reports rather than prevents) |
+| When Claude tries to end its turn | `Stop` → `check_stop.py` | `decision: block`: Claude Code refuses to stop and sends Claude back to fix it |
 
-A `Stop` hook stops Claude from ending its turn, once, while blocking
-reconciliation findings are unresolved, so it has to tell the user about
-them. It never loops, and on its own errors it lets Claude stop: it is a
-reminder, and the final-document hook is the guarantee.
+A final is unsafe when it is corrupt, has an unsupported document shape,
+contains unresolved placeholders or still carries a Word comment. Once
+`review/reconciliation.json` exists, a final is also unsafe unless it is the
+exact file last reconciled and no blocking finding is unresolved. On the
+`PostToolUse` hook, invalid hook JSON, an invalid folder or missing runtime
+packages also fail closed.
+
+The `Stop` hook is the backstop. However a final was written, a session
+cannot finish while one still carries a marker or a Word comment, or cannot
+be read, even on a retry. Claude always
+has a way out that needs no invented facts: rename the file back to a draft
+and tell the user what is missing. When no final is in the way, the same
+hook stops Claude once while blocking reconciliation findings are
+unresolved, so it has to tell the user about them. If the hook cannot run
+it lets Claude stop, so a broken install cannot trap the session.
+
+`check_promote.py` only recognises plain `cp` and `mv`. A script that writes
+`final.docx` directly is not stopped before it runs; the other two hooks
+catch it.
+
+All three check `final*.docx` in the **current working directory only** by
+default, including mixed-case filenames. Set `CCC_MINUTES_OUTPUT_DIR` to a
+dedicated output folder (absolute path, or relative to the hook's working
+directory) when final files live elsewhere. Drafts are left alone.
 
 These are marker, structure and reconciliation safeguards. They do **not** certify
 attendance, source maps, factual accuracy or committee approval. Always run
@@ -367,8 +391,11 @@ Behaviour changes for existing users:
 - the final-document hook also refuses a final that still has a Word
   comment, and, once a reconciliation exists, a final that is not the file
   last reconciled or that has an unresolved blocking finding;
-- a new `Stop` hook makes Claude report unresolved blocking findings before
-  it finishes a turn;
+- a new `Stop` hook keeps Claude working while any `final*.docx` in scope is
+  still marked up or unreadable (fix it or rename it to a draft), and makes Claude report
+  unresolved blocking findings before it finishes a turn;
+- a new `PreToolUse` hook cancels a `cp`/`mv` that would promote a dirty
+  draft to `final*.docx`;
 - `lint_minutes.py --final` fails on any Word comment;
 - `attendance_audit.py --profile` (optional) checks names and titles against
   the approved register; without it nothing changes;
