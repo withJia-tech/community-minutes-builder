@@ -49,21 +49,18 @@ def test_paths_named_in_skill_md_exist():
 GUIDE = REPO / 'docs' / 'volunteer-guide.md'
 
 
-def test_paths_named_in_volunteer_guide_exist():
+def test_volunteer_guide_is_free_of_developer_material():
+    """Volunteers follow steps; file paths, commands and check files live in docs/developer.md."""
     text = GUIDE.read_text(encoding='utf-8')
-    skill_paths = set(re.findall(
-        r'(?<![\w/.-])((?:references|scripts)/[\w./-]*?\.(?:md|py))\b', text))
-    repo_paths = set(re.findall(r'(?<![\w/.-])((?:skills|portable|tools)/[\w./-]*[\w-])', text))
-    assert skill_paths and repo_paths, 'the guide should name the files it tells people to use'
-    missing = sorted(p for p in skill_paths if not (SKILL / p).is_file())
-    missing += sorted(p for p in repo_paths if not (REPO / p).exists())
-    assert not missing, 'docs/volunteer-guide.md names missing paths: %s' % missing
+    for word in ('/plugin', '.py', '.json', 'scripts/', 'skills/', 'portable/', 'tools/',
+                 'Python', 'repository', 'checker', 'helper', 'marker'):
+        assert word not in text, 'docs/volunteer-guide.md mentions %r' % word
 
 
-def test_volunteer_guide_install_command_matches_the_marketplace():
+def test_developer_install_command_matches_the_marketplace():
     market = json.loads((REPO / '.claude-plugin' / 'marketplace.json').read_text(encoding='utf-8'))
     plugin = market['plugins'][0]['name']
-    text = GUIDE.read_text(encoding='utf-8')
+    text = (REPO / 'docs' / 'developer.md').read_text(encoding='utf-8')
     assert '/plugin install %s@%s' % (plugin, market['name']) in text
 
 
