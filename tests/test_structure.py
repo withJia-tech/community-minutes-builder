@@ -176,7 +176,7 @@ FORUMS = SKILL / 'references' / 'forums'
 
 
 def test_every_forum_file_says_its_examples_are_illustrations():
-    files = sorted(FORUMS.glob('*.md'))
+    files = sorted(p for p in FORUMS.glob('*.md') if p.name != 'index.md')
     assert files, 'expected at least one forum file'
     for path in files:
         head = path.read_text(encoding='utf-8')[:600]
@@ -190,3 +190,10 @@ def test_core_rules_stay_forum_neutral():
         text = path.read_text(encoding='utf-8')
         for term in ('birthday', 'Political office holders', 'Who appears in the attendance block'):
             assert term not in text, '%s still carries a CCC-only rule: %r' % (path.name, term)
+
+
+def test_forum_register_and_forum_files_agree():
+    register = (FORUMS / 'index.md').read_text(encoding='utf-8')
+    named = set(re.findall(r'`([\w-]+\.md)`', register))
+    present = {p.name for p in FORUMS.glob('*.md')} - {'index.md'}
+    assert named == present, 'register names %s, folder has %s' % (sorted(named), sorted(present))

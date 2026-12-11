@@ -507,6 +507,7 @@ community-minutes-builder/
 │       │   ├── docx-mechanics.md
 │       │   ├── review-contract.md  # ledger, states, reconciliation, answers
 │       │   ├── forums/
+│       │   │   ├── index.md        # committee names and abbreviations; when to ask
 │       │   │   └── ccc.md          # CCC layout, loaded only for CCC meetings
 │       │   └── transcripts.md      # evidence rules for transcripts
 │       └── scripts/

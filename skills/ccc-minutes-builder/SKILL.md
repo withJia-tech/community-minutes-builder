@@ -108,8 +108,11 @@ attendance categories, naming conventions and extra gated items) lives in
 one file per forum under `references/forums/`, for example
 `references/forums/ccc.md`.
 
-1. Decide the forum from the previous minutes' heading, the attendance sheet
-   or the user's own description, never from a filename.
+1. Decide the forum from the user's request, the previous minutes' heading
+   or the attendance sheet, never from a filename. Users often write only
+   an abbreviation (CCC, CCMC, RN, WEC, IAEC, C2E): resolve it with the
+   register in `references/forums/index.md`, which also says when to stop
+   and ask which committee is meant.
 2. If exactly one forum file matches, read it and apply it on top of these
    rules. Where it conflicts with the evidence boundary, the `[TBC]` rule or
    the final gate, those win.
