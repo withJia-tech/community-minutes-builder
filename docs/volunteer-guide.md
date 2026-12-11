@@ -45,8 +45,6 @@ other):
 
 1. Collect the attendance sheet, the slides and any handouts.
 2. Take short notes.
-3. If the meeting is recorded, keep the recording. It is one of your
-   inputs, like the slides.
 
 ## After the meeting: write the draft
 
