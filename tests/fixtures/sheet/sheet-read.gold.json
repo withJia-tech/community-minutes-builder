@@ -1,0 +1,18 @@
+{
+  "schema": "cmb.sheet/1",
+  "source": "SRC-01",
+  "printed_rows_counted": 10,
+  "rows": [
+    {"page": 1, "row": 1, "section": "members", "name": "Alice Lim", "mark": "initials", "note": "AL"},
+    {"page": 1, "row": 2, "section": "members", "name": "Benjamin Tan", "mark": "signature", "note": "looped signature ending in BTan"},
+    {"page": 1, "row": 3, "section": "members", "name": "Chloe Ng", "mark": "tick", "note": ""},
+    {"page": 1, "row": 4, "section": "members", "name": "David Ong", "mark": "blank", "note": ""},
+    {"page": 1, "row": 5, "section": "members", "name": "Farah Ismail", "mark": "unclear", "note": "dense diagonal strokes, no letters"},
+    {"page": 1, "row": 6, "section": "members", "name": "Gopal Raj", "mark": "unclear", "note": "GR sits on the line between rows 6 and 7"},
+    {"page": 1, "row": 7, "section": "members", "name": "Hannah Koh", "mark": "unclear", "note": "GR sits on the line between rows 6 and 7"},
+    {"page": 1, "row": 8, "section": "members", "name": "Irfan Hassan", "mark": "struck", "note": "name struck through, signature cell empty"},
+    {"page": 1, "row": 9, "section": "in_attendance", "title": "Insp", "name": "Ivan Seah", "mark": "initials", "note": "IS"},
+    {"page": 1, "row": 10, "section": "in_attendance", "title": "Ms", "name": "Joyce Lee", "mark": "unclear", "note": "short stray stroke, not a tick shape"},
+    {"page": 1, "row": 11, "section": "members", "printed": false, "name": "Kelvin Ng", "mark": "signature", "note": "handwritten below the table, no row number"}
+  ]
+}
