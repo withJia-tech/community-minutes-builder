@@ -39,6 +39,12 @@
 # would publish meeting content. A synthetic fixture folder named review/
 # needs an explicit `!` exception below, like the other fixtures.
 **/minutes-items*.json
+# Attendance-sheet readings and placements hold names and meeting content.
+**/sheet-read*.json
+**/confirmations*.json
+**/units*.json
+**/placements*.json
+**/placed*.json
 **/resolutions*.json
 **/semantic-*.json
 **/reconciliation*.json
@@ -53,6 +59,10 @@ plugins/ccc-minutes-builder/evals/results/
 !tests/fixtures/transcript.vtt
 !tests/fixtures/transcript.txt
 !tests/fixtures/markers.txt
+!tests/fixtures/sheet/sheet-read.gold.json
+!tests/fixtures/place/briefing.vtt
+!tests/fixtures/place/placements.json
+!tests/fixtures/place/briefing-placements.json
 !skills/ccc-minutes-builder/examples/committee-profile.example.json
 # Python and IDE state
 __pycache__/

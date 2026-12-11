@@ -1,0 +1,32 @@
+{
+  "schema": "cmb.headers/1",
+  "forum": "ccmc",
+  "note": "Rules for placing a chunk under a CCMC standing section. Ids are rule ids, not printed item numbers: number from this month's agenda. Every field value must be copied from the source words.",
+  "remark_rules": {"Approved": ["approval"]},
+  "sections": [
+    {"id": "1.1", "title": "Commencement", "required": ["time", "chaired_by"], "remarks": ["Info"]},
+    {"id": "1.2", "title": "Simplified Checklist for Finance and Procurement", "required": [], "remarks": ["Info"]},
+    {"id": "2", "title": "Confirmation of minutes", "required": ["proposer", "seconder"], "remarks": ["Info"]},
+    {"id": "3", "title": "Matters arising", "required": [], "remarks": ["Info", "Approved"]},
+    {"id": "4.item", "title": "Chairman's report: item", "required": [], "remarks": ["Info", "Approved"]},
+    {"id": "4.past", "title": "Chairman's report: past event", "required": ["event", "date", "time", "venue"], "remarks": ["Info"]},
+    {"id": "4.upcoming", "title": "Chairman's report: upcoming event", "required": ["event", "date"], "remarks": ["Info"]},
+    {"id": "4.soa", "title": "Chairman's report: statement of account, past event", "required": ["event", "amount"], "remarks": ["Approved"]},
+    {"id": "4.budget", "title": "Chairman's report: budget approval", "required": ["event", "amount"], "remarks": ["Approved"]},
+    {"id": "4.itq", "title": "Chairman's report: quotation (ITQ) approval", "required": ["subject"], "remarks": ["Approved"]},
+    {"id": "5", "title": "Secretary's report", "required": [], "remarks": ["Info"]},
+    {"id": "6.reports", "title": "Treasurer's report: financial reports", "required": ["period"], "remarks": ["Approved"]},
+    {"id": "6.payment", "title": "Treasurer's report: payment approval", "required": ["amount", "payee"], "remarks": ["Approved"]},
+    {"id": "6.contribution", "title": "Treasurer's report: contribution to another grassroots organisation", "required": ["recipient", "amount"], "remarks": ["Approved"]},
+    {"id": "6.tickets", "title": "Treasurer's report: tickets printed", "required": [], "remarks": ["Info"]},
+    {"id": "7", "title": "Procurement", "required": [], "remarks": ["Info", "Approved"]},
+    {"id": "8.facilities", "title": "Functional committees: Facilities", "required": [], "remarks": ["Info", "Approved"]},
+    {"id": "8.network", "title": "Functional committees: Network and Partnerships", "required": [], "remarks": ["Info", "Approved"]},
+    {"id": "8.course", "title": "Functional committees: Course", "required": [], "remarks": ["Info", "Approved"]},
+    {"id": "8.programme", "title": "Functional committees: Project and Programme", "required": [], "remarks": ["Info", "Approved"]},
+    {"id": "9", "title": "Sub-committees", "required": ["committee"], "remarks": ["Info"]},
+    {"id": "10", "title": "Any other matters", "required": [], "remarks": ["Info", "Approved", "All"]},
+    {"id": "11", "title": "Feedback on government policies", "required": [], "remarks": ["All"]},
+    {"id": "12", "title": "End of meeting", "required": ["time", "next_meeting"], "remarks": ["All", "Info"]}
+  ]
+}
