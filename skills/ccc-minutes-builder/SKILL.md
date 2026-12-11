@@ -63,6 +63,15 @@ forum file (see "Forum format") before Phase 1,
 `references/placing.md` when notes, a transcript or a recap must be sorted under the standing headers, and
 `references/review-contract.md` before writing the evidence ledger or
 reconciling an edited file.
+
+Keep a run log in the drafter's working folder so any failure can be traced
+to its stage. Run every check through `scripts/run_log.py run <script> ...`,
+and after each step you or the drafter do by hand (reading the sheet,
+proposing placements, confirming flags) record it with
+`scripts/run_log.py note --stage ... --by model|<name> --output <file>`.
+When something fails, or the drafter asks what happened, show
+`scripts/run_log.py show`: one line per stage, the first failure, and any
+input that changed after a later step used it.
 <!-- /claude-only -->
 
 ## Step 0 — Preflight the request and inputs
