@@ -1,9 +1,9 @@
 ---
 name: ccc-minutes-builder
-description: "Build or audit signature-ready Citizens' Consultative Committee (CCC) and grassroots committee monthly minutes in Word. Use for drafting minutes from source records, including a meeting transcript with the secretary's time-stamped markers, or checking attendance, official names and titles, terminology, dates, figures, slide-to-row coverage, stale carry-forwards, embedded tables, placeholders, spelling and formatting. Also use when the secretary has edited the draft in Word and asks whether it is ready: compare the edited copy with the draft and report what changed and what needs evidence. Trigger for CCC or grassroots minutes even when the files have generic or misleading names; reconciliation and source traceability are mandatory outcomes."
+description: "Build or audit signature-ready committee meeting minutes in Word, including Citizens' Consultative Committee (CCC) and other grassroots or community committee minutes. Use for drafting minutes from source records, including a meeting transcript with the secretary's time-stamped markers, or checking attendance, official names and titles, terminology, dates, figures, slide-to-row coverage, stale carry-forwards, embedded tables, placeholders, spelling and formatting. Also use when the secretary has edited the draft in Word and asks whether it is ready: compare the edited copy with the draft and report what changed and what needs evidence. Trigger for committee minutes even when the files have generic or misleading names; reconciliation and source traceability are mandatory outcomes."
 ---
 
-# CCC minutes builder
+# Committee minutes builder
 
 Minutes are a signed official record. The failure that matters is not a slow
 draft — it is a fluent draft that asserts something nobody said, or carries
@@ -55,7 +55,8 @@ Use the same fixed sequence on smaller models: preflight, extract, reconcile,
 draft, lint, render, row audit. Do not combine extraction and prose generation
 in one pass.
 
-Read `references/house-style.md` before writing any prose,
+Read `references/house-style.md` before writing any prose, the matched
+forum file (see "Forum format") before Phase 1,
 `references/docx-mechanics.md` before touching the .docx,
 `references/transcripts.md` when a meeting transcript is supplied, and
 `references/review-contract.md` before writing the evidence ledger or
@@ -99,19 +100,32 @@ A meeting tool's AI recap or summary is not a source: it is another model's
 reading of the meeting. A transcript is evidence of what was said, not of
 what was decided.
 
-## Why the agency sections exist
+## Forum format
 
-The agency reports (police, transport, housing, environment, town council,
-family service centre) exist to carry residents' concerns from the ground up
-to the ministries that formulate policy. That intent decides what survives
-the cut. A paragraph earns its place if it contains **a concern raised, or a
-commitment made**. Case counts, percentages and address lists are on the
-slide deck; the minutes point to the deck. Keep a figure only when it is the
-concern — a sharp rise, a new cluster, a threshold crossed.
+The rules in this file and in `references/house-style.md` hold for every
+committee. How a particular kind of meeting is laid out (its sections,
+attendance categories, naming conventions and extra gated items) lives in
+one file per forum under `references/forums/`, for example
+`references/forums/ccc.md`.
 
-Test each agency paragraph: *if a policy officer read only this, would they
-know what residents are worried about and who owes what?* If not, cut it back
-to two sentences and the slide-deck pointer.
+1. Decide the forum from the previous minutes' heading, the attendance sheet
+   or the user's own description, never from a filename.
+2. If exactly one forum file matches, read it and apply it on top of these
+   rules. Where it conflicts with the evidence boundary, the `[TBC]` rule or
+   the final gate, those win.
+3. If none matches, or the match is uncertain, load no forum file. Take
+   structure and conventions from the newest previous minutes and say which
+   forum you assumed.
+4. Treat a forum file's examples as illustrations of shape. Never copy their
+   names, places, figures or sentences into the minutes.
+
+## What earns a place in the minutes
+
+Reports exist to carry concerns to the people who can act on them. A report
+paragraph earns its place if it contains **a concern raised, or a commitment
+made**. Detail that sits on a slide or in an annex gets a pointer, not a
+transcription. Keep a figure only when it is the concern: a sharp rise, a new
+cluster, a threshold crossed.
 
 ## Inputs
 
@@ -122,7 +136,7 @@ for missing evidence only in the consolidated blocker list.
 | Input | Gives you |
 |---|---|
 | Previous 1–2 months' minutes (.docx) | Structure, numbering, register, open follow-ups |
-| Attendance signature sheet (scan/PDF) | Present / Absent with Apologies / In Attendance |
+| Attendance signature sheet (scan/PDF) | Who attended, in the forum's attendance categories |
 | Meeting slide deck (PDF) | Agency and taskforce content, finance tables, dates |
 | Annexes (zip/PDFs) | Cross-references (municipal issues, outreach figures, grants) |
 | Secretary's own notes | Everything the deck cannot know — see "Gated items" |
@@ -224,13 +238,13 @@ These cannot be derived from any file. Ask for them explicitly, and leave
 - proposer and seconder for confirmation of the last minutes
 - actual commencement and adjournment times (a scheduled time is not a
   record; the deck never carries the end time)
-- Chairman's Report and Any Other Matters when the deck has only a divider
-  slide behind them
+- any standing report (a Chairman's Report, Any Other Matters) when the
+  deck has only a divider slide behind it
 - any handwritten name whose spelling is not certain
-- whose birthday celebration followed, if the house form mentions it
 - whether any recording was announced and agreed before it was made
 - who a transcript speaker label refers to
 - any decision or commitment heard only in a transcript, with no marker or note
+- any extra gated item listed in the matched forum file
 
 ### Phase 4 — Clean final
 

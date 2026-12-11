@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / 'skills' / 'ccc-minutes-builder'
 PLUGIN_JSON = REPO / 'plugins' / 'ccc-minutes-builder' / '.claude-plugin' / 'plugin.json'
 OUTPUT = REPO / 'portable' / 'minutes-instructions.md'
-REFERENCES = ('house-style.md', 'transcripts.md')
+REFERENCES = ('house-style.md', 'forums/ccc.md', 'transcripts.md')
 OPEN, CLOSE = '<!-- claude-only -->', '<!-- /claude-only -->'
 
 PREAMBLE = """\

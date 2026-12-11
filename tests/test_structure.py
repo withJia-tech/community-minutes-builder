@@ -168,3 +168,25 @@ def test_version_is_set_in_plugin_json_only():
     for entry, root in plugin_roots():
         assert 'version' not in entry, '%s: set version in plugin.json only' % entry['name']
         assert load_json(root / '.claude-plugin' / 'plugin.json').get('version')
+
+
+# --- forum layer ------------------------------------------------------------------
+
+FORUMS = SKILL / 'references' / 'forums'
+
+
+def test_every_forum_file_says_its_examples_are_illustrations():
+    files = sorted(FORUMS.glob('*.md'))
+    assert files, 'expected at least one forum file'
+    for path in files:
+        head = path.read_text(encoding='utf-8')[:600]
+        assert 'Illustration only' in head and 'coincidental' in head, (
+            '%s must open with the illustration-only disclaimer' % path.name)
+
+
+def test_core_rules_stay_forum_neutral():
+    # CCC-only conventions belong in references/forums/ccc.md, not the shared core.
+    for path in (SKILL / 'SKILL.md', SKILL / 'references' / 'house-style.md'):
+        text = path.read_text(encoding='utf-8')
+        for term in ('birthday', 'Political office holders', 'Who appears in the attendance block'):
+            assert term not in text, '%s still carries a CCC-only rule: %r' % (path.name, term)

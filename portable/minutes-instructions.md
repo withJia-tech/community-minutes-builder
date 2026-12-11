@@ -60,7 +60,7 @@ wins.
 
 ---
 
-# CCC minutes builder
+# Committee minutes builder
 
 Minutes are a signed official record. The failure that matters is not a slow
 draft — it is a fluent draft that asserts something nobody said, or carries
@@ -122,19 +122,32 @@ A meeting tool's AI recap or summary is not a source: it is another model's
 reading of the meeting. A transcript is evidence of what was said, not of
 what was decided.
 
-## Why the agency sections exist
+## Forum format
 
-The agency reports (police, transport, housing, environment, town council,
-family service centre) exist to carry residents' concerns from the ground up
-to the ministries that formulate policy. That intent decides what survives
-the cut. A paragraph earns its place if it contains **a concern raised, or a
-commitment made**. Case counts, percentages and address lists are on the
-slide deck; the minutes point to the deck. Keep a figure only when it is the
-concern — a sharp rise, a new cluster, a threshold crossed.
+The rules in this file and in `references/house-style.md` hold for every
+committee. How a particular kind of meeting is laid out (its sections,
+attendance categories, naming conventions and extra gated items) lives in
+one file per forum under `references/forums/`, for example
+`references/forums/ccc.md`.
 
-Test each agency paragraph: *if a policy officer read only this, would they
-know what residents are worried about and who owes what?* If not, cut it back
-to two sentences and the slide-deck pointer.
+1. Decide the forum from the previous minutes' heading, the attendance sheet
+   or the user's own description, never from a filename.
+2. If exactly one forum file matches, read it and apply it on top of these
+   rules. Where it conflicts with the evidence boundary, the `[TBC]` rule or
+   the final gate, those win.
+3. If none matches, or the match is uncertain, load no forum file. Take
+   structure and conventions from the newest previous minutes and say which
+   forum you assumed.
+4. Treat a forum file's examples as illustrations of shape. Never copy their
+   names, places, figures or sentences into the minutes.
+
+## What earns a place in the minutes
+
+Reports exist to carry concerns to the people who can act on them. A report
+paragraph earns its place if it contains **a concern raised, or a commitment
+made**. Detail that sits on a slide or in an annex gets a pointer, not a
+transcription. Keep a figure only when it is the concern: a sharp rise, a new
+cluster, a threshold crossed.
 
 ## Inputs
 
@@ -145,7 +158,7 @@ for missing evidence only in the consolidated blocker list.
 | Input | Gives you |
 |---|---|
 | Previous 1–2 months' minutes (.docx) | Structure, numbering, register, open follow-ups |
-| Attendance signature sheet (scan/PDF) | Present / Absent with Apologies / In Attendance |
+| Attendance signature sheet (scan/PDF) | Who attended, in the forum's attendance categories |
 | Meeting slide deck (PDF) | Agency and taskforce content, finance tables, dates |
 | Annexes (zip/PDFs) | Cross-references (municipal issues, outreach figures, grants) |
 | Secretary's own notes | Everything the deck cannot know — see "Gated items" |
@@ -224,13 +237,13 @@ These cannot be derived from any file. Ask for them explicitly, and leave
 - proposer and seconder for confirmation of the last minutes
 - actual commencement and adjournment times (a scheduled time is not a
   record; the deck never carries the end time)
-- Chairman's Report and Any Other Matters when the deck has only a divider
-  slide behind them
+- any standing report (a Chairman's Report, Any Other Matters) when the
+  deck has only a divider slide behind it
 - any handwritten name whose spelling is not certain
-- whose birthday celebration followed, if the house form mentions it
 - whether any recording was announced and agreed before it was made
 - who a transcript speaker label refers to
 - any decision or commitment heard only in a transcript, with no marker or note
+- any extra gated item listed in the matched forum file
 
 ### Phase 4 — Clean final
 
@@ -383,9 +396,6 @@ be resolved from the source boundary.
 - **Appointment before name** on first mention in a sentence where the
   appointment carries weight: *"Assistant Secretary, Mr A B, proposed…"*,
   *"Adviser, Mr C D, asked…"*.
-- **Political office holders** are written by their committee role, not their
-  ministerial title. Raw notes may abbreviate ("MOS"); the minutes say
-  *"Adviser, Mr [full name]"*.
 - Do not carry honorific guesses. If a handwritten name's title or spelling
   is uncertain, ask.
 
@@ -433,48 +443,6 @@ out and the check is off. A ready-to-copy file is in
 Replace the example values with approved evidence. Treat aliases as spellings
 that must not appear in the final document, not as permission to rewrite a
 name without review.
-
-## Who appears in the attendance block
-
-Committee members and the constituency office and agency representatives.
-Members of *other* committees who signed the sheet as guests do not belong
-in the roster — In Attendance stops at agency and office representatives.
-They may still be named in the body where the Chairman thanked them.
-
-## Agency paragraphs
-
-Two sentences is the working target. Structure:
-
-1. Who presented and what they covered.
-2. The concern, the commitment, or the follow-up owed.
-
-Then the standing pointer: *"Please refer to the [agency] slide deck for
-more information."*
-
-Use bullets instead of a second sentence when a single report generated
-several distinct follow-ups — a reader scanning for what their committee
-owes should not have to parse a paragraph.
-
-**Example — too much**
-
-> Ms F from NEA shared the following update: (1) Dengue Situation Report —
-> from 1 January to 9 July, Singapore recorded 1,380 cases, the district 223
-> cases, and the constituency 21 cases (8 new). Cases were recorded at [six
-> addresses]. (2) Common Breeding Habitats — 8 detected, at [three
-> addresses]. (3) High-Rise Littering — [five surveillance periods listed]…
-
-**Example — right**
-
-> Ms F from NEA highlighted that the constituency recorded 21 dengue cases
-> from 1 January to 9 July, of which 8 are new, with one active cluster at
-> [road], and cautioned that the peak dengue period is approaching. She also
-> reported a high-rise littering act captured at [block] which is under
-> investigation; Adviser, Mr Z, asked for the hit rates for the spots that
-> have been identified, and NEA will respond.
-
-The second keeps the rising trend, the cluster, the seasonal warning, the
-enforcement result, and the question a Minister asked that is still owed an
-answer. The addresses and sub-counts are on the slide.
 
 ## Concerns and follow-ups: four parts
 
@@ -537,6 +505,88 @@ three things every time, because all three drift:
    but confirm against the deck's closing slide.
 3. The **venue** — do not assume it repeats. A venue change is easy to miss
    and embarrassing to get wrong.
+
+---
+
+# Forum: Citizens' Consultative Committee (CCC)
+
+> **Illustration only.** Every name, block, address, figure and meeting in
+> this file is invented. Public agencies (HDB, NEA, the Town Council and
+> others) appear only as illustrative roles, not as records of anything they
+> said or did. Any resemblance to real minutes is coincidental.
+
+Load this file when the previous minutes, the attendance sheet or the user
+identify the meeting as a CCC meeting: for example the heading names a
+Citizens' Consultative Committee, an Adviser attends, or agencies such as
+the police, HDB, NEA or the Town Council table reports. Everything here sits
+on top of `SKILL.md` and `references/house-style.md`; where this file is
+silent, they decide.
+
+## Agency reports
+
+The agency reports (police, transport, housing, environment, town council,
+family service centre) exist to carry residents' concerns from the ground up
+to the ministries that formulate policy. That intent decides what survives
+the cut. A paragraph earns its place if it contains **a concern raised, or a
+commitment made**. Case counts, percentages and address lists are on the
+slide deck; the minutes point to the deck. Keep a figure only when it is the
+concern — a sharp rise, a new cluster, a threshold crossed.
+
+Test each agency paragraph: *if a policy officer read only this, would they
+know what residents are worried about and who owes what?* If not, cut it back
+to two sentences and the slide-deck pointer.
+
+Two sentences is the working target. Structure:
+
+1. Who presented and what they covered.
+2. The concern, the commitment, or the follow-up owed.
+
+Then the standing pointer: *"Please refer to the [agency] slide deck for
+more information."*
+
+Use bullets instead of a second sentence when a single report generated
+several distinct follow-ups — a reader scanning for what their committee
+owes should not have to parse a paragraph.
+
+**Example — too much**
+
+> Ms F from NEA shared the following update: (1) Dengue Situation Report —
+> from 1 January to 9 July, Singapore recorded 1,380 cases, the district 223
+> cases, and the constituency 21 cases (8 new). Cases were recorded at [six
+> addresses]. (2) Common Breeding Habitats — 8 detected, at [three
+> addresses]. (3) High-Rise Littering — [five surveillance periods listed]…
+
+**Example — right**
+
+> Ms F from NEA highlighted that the constituency recorded 21 dengue cases
+> from 1 January to 9 July, of which 8 are new, with one active cluster at
+> [road], and cautioned that the peak dengue period is approaching. She also
+> reported a high-rise littering act captured at [block] which is under
+> investigation; Adviser, Mr Z, asked for the hit rates for the spots that
+> have been identified, and NEA will respond.
+
+The second keeps the rising trend, the cluster, the seasonal warning, the
+enforcement result, and the question a Minister asked that is still owed an
+answer. The addresses and sub-counts are on the slide.
+
+## Attendance block
+
+Committee members and the constituency office and agency representatives.
+Members of *other* committees who signed the sheet as guests do not belong
+in the roster — In Attendance stops at agency and office representatives.
+They may still be named in the body where the Chairman thanked them.
+
+Categories: Present, Absent with Apologies, In Attendance.
+
+## Naming
+
+- **Political office holders** are written by their committee role, not their
+  ministerial title. Raw notes may abbreviate ("MOS"); the minutes say
+  *"Adviser, Mr [full name]"*.
+
+## Gated items specific to CCC
+
+- whose birthday celebration followed, if the house form mentions it
 
 ---
 

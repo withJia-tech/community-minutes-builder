@@ -361,9 +361,11 @@ any script.
 3. Pass it with `--profile` as shown in "Run the checks directly".
 4. Run the synthetic tests, then try one sanitised real-world document. Log
    any failure in `research/failures.md` with a regression test that pins it.
-5. Edit `references/house-style.md` and the wording in `SKILL.md` to match
-   your committee's naming, register and section order. These are prose,
-   not code, and are the parts most likely to need your own judgement.
+5. Add a forum file under `references/forums/` for your committee's
+   sections, attendance categories and naming, and keep `SKILL.md` and
+   `references/house-style.md` for rules that hold in every forum. These
+   are prose, not code, and are the parts most likely to need your own
+   judgement.
 6. Rename the plugin in `plugin.json` and `.claude-plugin/marketplace.json`
    if you publish your own copy. `tests/test_structure.py` checks the names
    still match.
@@ -504,6 +506,8 @@ community-minutes-builder/
 │       │   ├── house-style.md
 │       │   ├── docx-mechanics.md
 │       │   ├── review-contract.md  # ledger, states, reconciliation, answers
+│       │   ├── forums/
+│       │   │   └── ccc.md          # CCC layout, loaded only for CCC meetings
 │       │   └── transcripts.md      # evidence rules for transcripts
 │       └── scripts/
 │           ├── docx_layout.py      # shared fail-closed document shape
@@ -587,6 +591,13 @@ sanitised fixtures for testing.
 
 Users remain responsible for applying their organisation's information-
 handling requirements within the AI workspace they choose.
+
+**Examples are illustrations only.** Every name, block, address, figure and
+meeting in this repository's examples, forum files, fixtures and demo is
+invented. Public agencies (for example HDB, NEA or a Town Council) appear only
+as illustrative roles, not as records of anything they said or did. The
+examples are written from scratch, never adapted from real minutes, and any
+resemblance to real minutes, people or meetings is coincidental.
 
 ## Contributing and licensing
 
