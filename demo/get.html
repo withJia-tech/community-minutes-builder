@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get the minutes builder</title>
+  <meta name="description" content="Install the Community Minutes Builder in Claude Code, the Claude app, or any other AI assistant.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="get">
+  <header class="site">
+    <p class="crumb"><a href="./">Live demo</a> · Get the minutes builder</p>
+    <h1>Get the minutes builder</h1>
+    <p class="lede">Pick the door that matches the AI you already use. Every door follows the same rules, version {{VERSION}}, so the minutes read the same whoever writes them this month.</p>
+  </header>
+
+  <main>
+    <section class="notice" aria-label="Before you start">
+      <h2>Before you start</h2>
+      <ul>
+        <li><strong>Illustrative only.</strong> The examples, names and figures in this project are invented. Nothing here is a real committee's minutes.</li>
+        <li><strong>Check your agency's rules first.</strong> Minutes and attendance sheets can be classified. Make sure you are allowed to give them to the AI service you use.</li>
+        <li><strong>A pass is not approval.</strong> The checks find gaps. The committee still reviews and signs the minutes.</li>
+      </ul>
+    </section>
+
+    <div class="doors">
+      <section class="door" id="claude-code" aria-labelledby="h-code">
+        <p class="tag tag-best">Full checks and blocking</p>
+        <h2 id="h-code">Claude Code</h2>
+        <p class="sub">Terminal, desktop app Code tab, or an IDE.</p>
+        <ol class="steps">
+          <li>In a Claude Code session, add this project's marketplace:
+            <pre><code>/plugin marketplace add withJia-tech/community-minutes-builder</code></pre></li>
+          <li>Install the plugin:
+            <pre><code>/plugin install ccc-minutes-builder@community-minutes-builder</code></pre></li>
+          <li>Type <code>/</code> and look for <code>/ccc-minutes-builder</code>. If it isn't there, run <code>/reload-plugins</code>. Then attach your meeting records and ask for a draft or a check.</li>
+        </ol>
+        <p class="note">You get the skill, the checking scripts and the hooks that stop an unchecked file being called final. The scripts need Python 3.10+ and Poppler on your computer (see the <a href="https://github.com/withJia-tech/community-minutes-builder#runtime-dependencies-and-preflight">setup notes</a>). To get a new version, run <code>/plugin marketplace update community-minutes-builder</code>.</p>
+      </section>
+
+      <section class="door" id="claude-app" aria-labelledby="h-app">
+        <p class="tag tag-good">Checks, no blocking</p>
+        <h2 id="h-app">Claude app</h2>
+        <p class="sub">claude.ai on the web or the desktop app.</p>
+        <p><a class="button" href="downloads/ccc-minutes-builder.zip" download>Download the skill (.zip)</a></p>
+        <ol class="steps">
+          <li>Go to <strong>Settings &gt; Capabilities</strong> and turn on <strong>Code execution and file creation</strong> (called <strong>Create and edit files</strong> in the newer layout).</li>
+          <li>Upload the zip without unzipping it: click <strong>Plugins</strong> in the sidebar, then <strong>Add &gt; Upload plugin</strong>. If your sidebar shows <strong>Customize</strong> instead, go to <strong>Customize &gt; Skills</strong>, click <strong>+</strong>, then <strong>Create skill &gt; Upload a skill</strong>.</li>
+          <li>Make sure the skill is switched on under <strong>Customize &gt; Skills</strong>, start a new chat, and attach your meeting records.</li>
+        </ol>
+        <p class="note">The checks run only while code execution is on. The hooks that block an unchecked final exist only in Claude Code, so here you ask Claude to run the final checks before you call the minutes final. Team and Enterprise accounts may need an admin to allow skills.</p>
+      </section>
+
+      <section class="door" id="any-ai" aria-labelledby="h-any">
+        <p class="tag tag-limited">Rules only, no checks yet</p>
+        <h2 id="h-any">Any other AI</h2>
+        <p class="sub">ChatGPT, Copilot, Grok, Qwen, Gemini or any chat assistant.</p>
+        <p><a class="button" href="downloads/minutes-instructions.md" download>Download the instructions (.md)</a></p>
+        <ol class="steps">
+          <li>Start a new chat and attach <code>minutes-instructions.md</code>. If your assistant keeps saved instructions or project files, you can store it there instead.</li>
+          <li>Attach the meeting records and paste the standard request from the <a href="https://github.com/withJia-tech/community-minutes-builder/blob/main/docs/volunteer-guide.md">volunteer guide</a>. Answer its questions.</li>
+          <li>Paste the draft text into last month's Word file. Send it, with the <code>attendance.json</code> and <code>row-sources.json</code> the assistant gives you, to your committee's checker.</li>
+        </ol>
+        <p class="note warn"><strong>Honest limit:</strong> these assistants cannot run the checking scripts, so nothing here is checked until the committee's checker runs them. A browser checker that anyone can run on their own file is planned but not built yet. The assistant is told never to say PASS or FAIL itself.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    <p>Version {{VERSION}}. Source and full setup notes: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>. Want to see the checks first? Try the <a href="./">live demo</a>.</p>
+  </footer>
+</body>
+</html>
