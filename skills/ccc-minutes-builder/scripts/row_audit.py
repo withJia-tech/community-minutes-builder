@@ -12,6 +12,7 @@ import sys
 
 from docx_layout import DocumentShapeError, read_rows
 from lint_minutes import unresolved_markers
+import input_guard
 
 STOP = set('''the a an and or of to in for on at with by from is are was were
 be been this that these those as it its their his her they he she we our
@@ -25,8 +26,9 @@ def rows(path):
 
 def deck_pages(pdf):
     try:
-        info = subprocess.run(['pdfinfo', str(pdf)], capture_output=True,
-                              text=True, check=True).stdout
+        input_guard.check_pdf(pdf)
+        info = subprocess.run(['pdfinfo', str(pdf)], capture_output=True, text=True,
+                              check=True, timeout=input_guard.SUBPROCESS_TIMEOUT).stdout
         match = re.search(r'^Pages:\s+(\d+)\s*$', info, re.M)
         if match is None or int(match.group(1)) < 1:
             raise ValueError('pdfinfo did not report a positive slide count')
@@ -34,10 +36,11 @@ def deck_pages(pdf):
         for p in range(1, int(match.group(1)) + 1):
             result = subprocess.run(['pdftotext', '-f', str(p), '-l', str(p),
                                      str(pdf), '-'], capture_output=True,
-                                    text=True, errors='replace', check=True)
+                                    text=True, errors='replace', check=True,
+                                    timeout=input_guard.SUBPROCESS_TIMEOUT)
             pages.append(' '.join(result.stdout.split()))
         return pages
-    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
         raise ValueError('cannot extract deck pages: %s' % exc) from exc
 
 
@@ -79,8 +82,7 @@ def main(argv=None):
         current_rows = rows(args.docx)
         pages = deck_pages(args.deck) if args.deck else []
         previous = {n: t for n, t, _ in rows(args.previous)} if args.previous else {}
-        with open(args.source_map, encoding='utf-8') if args.source_map else _empty_source_map() as fh:
-            confirmed = json.load(fh)
+        confirmed = input_guard.load_json(args.source_map) if args.source_map else {}
         if not isinstance(confirmed, dict):
             raise ValueError('source map must be a JSON object keyed by row number')
     except (DocumentShapeError, ValueError, OSError, json.JSONDecodeError) as exc:
@@ -149,12 +151,6 @@ def main(argv=None):
     for item in warnings:
         print('WARN     %s' % item)
     return 1 if blockers else 0
-
-
-def _empty_source_map():
-    """Return a context-manager-compatible empty JSON map when omitted."""
-    from io import StringIO
-    return StringIO('{}')
 
 
 if __name__ == '__main__':

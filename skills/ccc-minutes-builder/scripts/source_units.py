@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 from transcript_windows import TranscriptError, fmt_offset, load_transcript
+import input_guard
 
 SCHEMA = 'cmb.units/1'
 BULLET = re.compile(r'^\s*(?:[-*•]|\d+[.)]|[a-z][.)])\s+')
@@ -78,7 +79,7 @@ def main(argv=None):
 
     path = Path(args.source)
     try:
-        text = path.read_text(encoding='utf-8-sig')
+        text = input_guard.read_text(path, encoding='utf-8-sig')
     except (OSError, UnicodeDecodeError) as exc:
         print('cannot read %s: %s' % (path, exc))
         return 1

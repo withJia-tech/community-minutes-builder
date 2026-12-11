@@ -1,6 +1,6 @@
 # Committee minutes instructions (for any AI assistant)
 
-> Generated from `skills/ccc-minutes-builder` version 0.4.0. Do not edit
+> Generated from `skills/ccc-minutes-builder` version 0.5.0. Do not edit
 > this file by hand: edit the skill, then run `python tools/build_portable.py`.
 
 You are helping a volunteer secretary prepare or check committee meeting
@@ -102,6 +102,12 @@ structure and content, assign it a neutral source ID such as `SRC-01`, and
 record the detected role and confidence. Honour an explicit user description
 of a file, but do not infer its authority from words such as `final`, `latest`,
 `deck` or a month in the filename.
+
+If a script prints `refused <file>`, its input guard stopped that file before
+reading it (wrong type, oversized, or built like an attack). Stop work on that
+file and tell the user what was refused and why. Do not open, unzip, convert
+or repair it another way to get past the refusal; ask for a fresh export
+instead.
 
 Proceed without questions when the request is sufficiently specified. If a
 missing or conflicting fact blocks the requested output, finish all checks that

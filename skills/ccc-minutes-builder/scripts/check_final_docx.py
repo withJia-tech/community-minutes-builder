@@ -22,6 +22,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import input_guard
 
 RECONCILIATION = Path('review') / 'reconciliation.json'
 RESOLUTIONS = Path('review') / 'resolutions.json'
@@ -60,7 +61,7 @@ def read_resolutions(directory):
     """The latest recorded answer per finding from review/resolutions.json.
     Missing or unreadable means no answers, so every blocker stays open."""
     try:
-        data = json.loads((directory / RESOLUTIONS).read_text(encoding='utf-8'))
+        data = input_guard.load_json(directory / RESOLUTIONS)
     except (OSError, ValueError):
         return {}
     if not isinstance(data, dict) or data.get('schema') != 'cmb.resolutions/1':
@@ -94,7 +95,7 @@ def read_reconciliation(directory):
     if not path.exists():
         return None
     try:
-        report = json.loads(path.read_text(encoding='utf-8'))
+        report = input_guard.load_json(path)
     except (OSError, ValueError) as exc:
         raise ValueError('cannot read %s: %s' % (RECONCILIATION.as_posix(), exc))
     if not isinstance(report, dict) or not isinstance(report.get('findings'), list):

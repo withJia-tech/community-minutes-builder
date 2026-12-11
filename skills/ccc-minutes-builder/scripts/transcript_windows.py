@@ -18,6 +18,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+import input_guard
 
 DAY = 24 * 3600
 TXT_CUE_SECONDS = 30   # a .txt line has no end time; assume at most this long
@@ -133,7 +134,7 @@ def load_transcript(path):
             'unsupported transcript format %r: export or convert it to .vtt, .srt '
             'or a timestamped .txt' % (suffix or 'no extension'))
     try:
-        text = path.read_text(encoding='utf-8-sig')
+        text = input_guard.read_text(path, encoding='utf-8-sig')
     except (OSError, UnicodeDecodeError) as exc:
         raise TranscriptError('cannot read transcript: %s' % exc)
     cues = parse_txt(text) if suffix == '.txt' else parse_cues(text, suffix == '.vtt')
@@ -145,7 +146,7 @@ def load_transcript(path):
 def load_markers(path, start):
     """Return (markers, problems). Every unreadable line is a problem, never skipped."""
     try:
-        text = path.read_text(encoding='utf-8-sig')
+        text = input_guard.read_text(path, encoding='utf-8-sig')
     except (OSError, UnicodeDecodeError) as exc:
         return [], ['cannot read markers: %s' % exc]
     markers, problems, needs_start = [], [], False

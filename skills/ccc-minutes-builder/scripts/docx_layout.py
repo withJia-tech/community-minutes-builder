@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import zipfile
 from lxml import etree
+import input_guard
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 NUMBER = re.compile(r'\d+(?:\.\d+)*')
@@ -45,7 +46,7 @@ def cell_text(cell):
 
 def load(path):
     try:
-        with zipfile.ZipFile(path) as archive:
+        with input_guard.open_docx(path) as archive:
             raw = archive.read('word/document.xml')
         root = etree.fromstring(raw, parser=etree.XMLParser(resolve_entities=False, no_network=True))
     except (OSError, KeyError, zipfile.BadZipFile, etree.XMLSyntaxError) as exc:

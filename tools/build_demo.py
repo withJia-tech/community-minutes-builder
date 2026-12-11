@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parent.parent
 DEMO = REPO / 'demo'
 SCRIPTS = REPO / 'skills' / 'ccc-minutes-builder' / 'scripts'
 ENGINE = ['annotate_docx.py', 'docx_comments.py', 'docx_layout.py', 'docx_model.py', 'facts.py',
+          'input_guard.py',
           'lint_minutes.py', 'minutes_model.py', 'reconcile.py', 'reconcile_docx.py']
 PAGE = ['index.html', 'app.js', 'style.css']
 SKILL = REPO / 'skills' / 'ccc-minutes-builder'

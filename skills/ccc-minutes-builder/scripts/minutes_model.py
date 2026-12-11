@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import input_guard
 
 SCHEMA_ITEMS = 'cmb.items/1'
 SCHEMA_RESOLUTIONS = 'cmb.resolutions/1'
@@ -149,7 +150,7 @@ def _check_invariants(it):
 
 def load_items(path):
     try:
-        data = json.loads(Path(path).read_text(encoding='utf-8'))
+        data = input_guard.load_json(path)
     except (OSError, json.JSONDecodeError) as exc:
         raise ContractError('cannot read item ledger: %s' % exc)
     if not isinstance(data, dict) or data.get('schema') != SCHEMA_ITEMS:
@@ -228,7 +229,7 @@ def load_resolutions(path):
     if not path.exists():
         return []
     try:
-        data = json.loads(path.read_text(encoding='utf-8'))
+        data = input_guard.load_json(path)
     except (OSError, json.JSONDecodeError) as exc:
         raise ContractError('cannot read resolutions: %s' % exc)
     if not isinstance(data, dict) or data.get('schema') != SCHEMA_RESOLUTIONS:
