@@ -1,0 +1,16 @@
+{
+  "people": [
+    {"name": "Alice Lim", "titles": ["Mdm", "Chairman"], "aliases": ["Alice Lee"]},
+    {"name": "Benjamin Tan", "titles": ["Mr"], "aliases": ["Benjamin Tang"]},
+    {"name": "Chloe Ng", "titles": ["Ms"], "aliases": []},
+    {"name": "David Ong", "titles": ["Mr"], "aliases": []},
+    {"name": "Farah Ismail", "titles": ["Ms"], "aliases": []},
+    {"name": "Gopal Raj", "titles": ["Mr"], "aliases": []},
+    {"name": "Hannah Koh", "titles": ["Mdm"], "aliases": []},
+    {"name": "Irfan Hassan", "titles": ["Mr"], "aliases": []}
+  ],
+  "attendance": {
+    "roster": ["Alice Lim", "Benjamin Tan", "Chloe Ng", "David Ong", "Farah Ismail",
+               "Gopal Raj", "Hannah Koh", "Irfan Hassan"]
+  }
+}

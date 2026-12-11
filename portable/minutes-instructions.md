@@ -186,7 +186,11 @@ this step buries the problems inside fluent prose.
    block. Flag every uncertain signature read, handwritten name,
    struck-through-and-replaced name, duplicate, category conflict and person
    missing from the current sheet.
-   Save the confirmed extraction as a small evidence JSON and run:
+   When the sheet is a photo or scan, follow
+   `references/attendance-sheet.md`: record each row's mark, then let
+   `scripts/attendance_match.py` decide and flag; it writes the evidence
+   JSON only once the secretary has confirmed every flag. Otherwise save
+   the confirmed extraction as a small evidence JSON. Then run:
 
    ```bash
    python scripts/attendance_audit.py draft.docx --evidence attendance.json \
