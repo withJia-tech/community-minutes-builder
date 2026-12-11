@@ -62,6 +62,7 @@ jobs:
           done
 
   demo:
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.56 cannot install browsers on.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
