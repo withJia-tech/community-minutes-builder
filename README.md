@@ -20,6 +20,11 @@ helps produce:
 runs the real checker in your browser on invented meetings (published from
 `main` once GitHub Pages is enabled).
 
+**Get the minutes builder:**
+<https://withjia-tech.github.io/community-minutes-builder/get.html> is the one
+link to send volunteers. It has three doors (Claude Code, the Claude app, any
+other AI), each with its download and three steps.
+
 This is a developer-preview implementation of evidence and formatting gates.
 A script `PASS` is not committee approval, and unsupported Word layouts are
 blocked rather than being mistaken for clean records.
