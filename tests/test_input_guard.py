@@ -89,10 +89,35 @@ BILLION_LAUGHS = b'''<?xml version="1.0"?>
 <w:body><w:p><w:r><w:t>&lol2;</w:t></w:r></w:p></w:body></w:document>'''
 
 
-def test_doctype_in_word_xml_is_refused(tmp_path, docs):
-    bad = rebuilt(docs['draft'], tmp_path / 'laughs.docx',
-                  replace={'word/document.xml': BILLION_LAUGHS})
-    assert 'DOCTYPE or entity' in refused(G.check_docx, bad)
+def test_doctype_in_word_xml_is_refused():
+    assert 'declares a DOCTYPE' in refused(G.parse_xml, BILLION_LAUGHS, 'word/document.xml')
+
+
+def test_doctype_hidden_by_utf16_is_still_refused():
+    # A byte search for "<!DOCTYPE" (the first version of this guard) misses
+    # it in UTF-16; checking the parsed document does not.
+    hidden = ('<?xml version="1.0" encoding="UTF-16"?>\n'
+              '<!DOCTYPE d [<!ENTITY a "x">]><d>&a;</d>').encode('utf-16')
+    assert b'<!DOCTYPE' not in hidden
+    assert 'declares a DOCTYPE' in refused(G.parse_xml, hidden, 'word/document.xml')
+
+
+def test_ordinary_word_xml_still_parses(docs):
+    with G.open_docx(docs['draft']) as z:
+        root = G.parse_xml(z.read('word/document.xml'), 'word/document.xml')
+    assert root.tag.endswith('document')
+
+
+def test_every_script_parses_xml_through_the_guard():
+    # One safe parser in one place: no script builds its own or uses lxml's
+    # default (the root cause of failure 15).
+    from helpers import REPO, SCRIPTS
+    files = [p for p in SCRIPTS.glob('*.py') if p.name != 'input_guard.py']
+    files += list((REPO / 'tools').glob('*.py'))
+    offenders = [p.name for p in files
+                 if 'etree.fromstring(' in p.read_text() or 'XMLParser(' in p.read_text()
+                 or 'etree.parse(' in p.read_text()]
+    assert offenders == []
 
 
 # --- PDF, text, JSON ----------------------------------------------------------
@@ -140,7 +165,7 @@ def test_attendance_audit_refuses_billion_laughs(tmp_path, docs):
     r = run_script('attendance_audit.py', bad, '--evidence', EVIDENCE)
     assert r.returncode == 1
     assert 'OVERALL VERDICT: FAIL' in lines(r)
-    assert 'refused laughs.docx' in r.stdout
+    assert 'refused laughs.docx (part word/document.xml)' in r.stdout
     assert 'Traceback' not in r.stderr
 
 
@@ -149,11 +174,10 @@ def test_attendance_audit_still_passes_the_ordinary_draft(docs):
     assert r.returncode == 0, r.stdout
 
 
-def test_attendance_audit_parser_no_longer_expands_entities():
-    # Root cause: load_tables used etree.fromstring with the default parser.
-    import attendance_audit
-    import inspect
-    assert 'resolve_entities=False' in inspect.getsource(attendance_audit.load_tables)
+def test_shared_parser_does_not_expand_entities():
+    from lxml import etree
+    root = etree.fromstring(BILLION_LAUGHS, parser=G.XML_PARSER)
+    assert 'lollol' not in ''.join(root.itertext())  # left as a reference
 
 
 def test_lint_refuses_a_renamed_file(tmp_path):
@@ -219,3 +243,21 @@ def test_swap_refuses_a_page_that_renders_too_large(tmp_path, monkeypatch, docs)
     with pytest.raises(ValueError, match='too large to process safely'):
         S.cmd_swap(args)
     assert (word / 'media' / 'image1.png').stat().st_size < 1000   # untouched
+
+
+def test_leak_check_refuses_a_renamed_file(tmp_path):
+    import sys
+    from helpers import REPO
+    sys.path.insert(0, str(REPO / 'tools'))
+    import leak_check
+    fake = tmp_path / 'draft.docx'
+    fake.write_text('hello')
+    assert leak_check.main([str(fake), '--sources', str(fake)]) == 2
+
+
+def test_text_that_grows_past_the_cap_is_refused(tmp_path, monkeypatch):
+    big = tmp_path / 'notes.txt'
+    big.write_text('x' * 200)
+    monkeypatch.setattr(G, 'check_file', lambda path, kind: 0)  # stat said small
+    monkeypatch.setitem(G.MAX_BYTES, 'text', 100)
+    assert 'over the 0 MB limit' in refused(G.read_text, big)

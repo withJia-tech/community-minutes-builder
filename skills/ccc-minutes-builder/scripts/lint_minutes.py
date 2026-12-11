@@ -49,8 +49,7 @@ def visible_text(path):
             if 'word/document.xml' not in names:
                 raise DocumentShapeError('DOCX is missing word/document.xml')
             for name in names:
-                root = etree.fromstring(archive.read(name), parser=etree.XMLParser(
-                    resolve_entities=False, no_network=True))
+                root = input_guard.read_xml(archive, name)
                 paragraphs = []
                 for para in root.iter(W + 'p'):
                     paragraphs.append(''.join(t.text or '' for t in para.iter(W + 't')))
@@ -85,8 +84,7 @@ def word_comments(path):
         with input_guard.open_docx(path) as archive:
             if 'word/comments.xml' not in archive.namelist():
                 return 0
-            root = etree.fromstring(archive.read('word/comments.xml'), parser=etree.XMLParser(
-                resolve_entities=False, no_network=True))
+            root = input_guard.read_xml(archive, 'word/comments.xml')
     except (OSError, KeyError, zipfile.BadZipFile, etree.XMLSyntaxError) as exc:
         raise DocumentShapeError('unreadable Word comments: %s' % exc) from exc
     return len(root.findall(W + 'comment'))

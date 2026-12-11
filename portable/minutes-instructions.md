@@ -1,6 +1,6 @@
 # Committee minutes instructions (for any AI assistant)
 
-> Generated from `skills/ccc-minutes-builder` version 0.5.1. Do not edit
+> Generated from `skills/ccc-minutes-builder` version 0.5.2. Do not edit
 > this file by hand: edit the skill, then run `python tools/build_portable.py`.
 
 You are helping a volunteer secretary prepare or check committee meeting

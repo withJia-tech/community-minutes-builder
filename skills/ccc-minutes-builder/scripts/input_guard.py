@@ -10,22 +10,32 @@ Refused, by kind:
 - every file: missing, not a regular file (a folder, a device such as
   /dev/zero, a pipe), or larger than the size cap for its kind;
 - Word (.docx): not a ZIP package, too many entries, too much unpacked
-  data, an entry that compresses suspiciously well (a "zip bomb"), an entry
-  name that climbs out of the package (`../`, `/`, `C:`), or an XML part that
-  declares a DOCTYPE or entity (Word never writes one; it is how "billion
-  laughs" and external-entity attacks start);
+  data, an entry that compresses suspiciously well (a "zip bomb"), or an
+  entry name that climbs out of the package (`../`, `/`, `C:`);
+- XML inside a package: any DOCTYPE, so no entity can be declared (Word
+  never writes one). This is defusedxml's `forbid_dtd` rule, applied to
+  the parsed document, so no encoding trick can hide the declaration;
 - PDF: does not start with `%PDF-`;
 - text and JSON: contains NUL bytes (a binary file under a text name), is
   not UTF-8, or is JSON nested too deeply to read safely.
 
+The file's type is decided by its content (signature), not its name, as
+SKILL.md treats file names as untrusted labels.
+
 `InputRefused` subclasses OSError, so every script's existing error path
 already catches it and reports a failure rather than a traceback.
+
+References: Python docs, "XML vulnerabilities" and zipfile "Decompression
+pitfalls"; defusedxml README; OWASP File Upload Cheat Sheet; Pillow
+handbook, "Security" (decompression bombs).
 """
 import json
 import os
 from pathlib import Path
 import stat
 import zipfile
+
+from lxml import etree
 
 MB = 1024 * 1024
 MAX_BYTES = {'docx': 25 * MB, 'pdf': 100 * MB, 'text': 10 * MB}
@@ -36,15 +46,20 @@ RATIO_FLOOR = 1 * MB
 SUBPROCESS_TIMEOUT = 60    # seconds, for pdfinfo, pdftotext and pdftoppm
 MAX_IMAGE_PIXELS = 60_000_000
 
+# The one XML parser every script uses: no entity expansion, no DTD or
+# network fetches, and libxml2's limits on huge trees left on.
+XML_PARSER = etree.XMLParser(resolve_entities=False, no_network=True,
+                             load_dtd=False, huge_tree=False)
+
 
 class InputRefused(OSError):
     """The file failed a first-round check and was not opened further."""
 
 
-def _refuse(path, why):
+def _refuse(path, why, label=None):
     raise InputRefused('refused %s: %s. The file was not processed; check it '
                        'came from a trusted source and re-export it if needed.'
-                       % (Path(path).name, why))
+                       % (label or Path(path).name, why))
 
 
 def check_file(path, kind):
@@ -61,64 +76,94 @@ def check_file(path, kind):
     return info.st_size
 
 
-def _head(path, n):
+def _read_capped(path, kind):
+    """The file's bytes, never more than the cap even if it grew after stat."""
+    check_file(path, kind)
     with open(path, 'rb') as f:
-        return f.read(n)
+        raw = f.read(MAX_BYTES[kind] + 1)
+    if len(raw) > MAX_BYTES[kind]:
+        _refuse(path, 'it is over the %d MB limit for this kind of file'
+                % (MAX_BYTES[kind] // MB))
+    return raw
 
 
-def check_docx(path):
-    """Refuse a .docx that is not a safe-looking Word package."""
-    check_file(path, 'docx')
-    if _head(path, 4) != b'PK\x03\x04':
-        _refuse(path, 'it is not a Word (.docx) file')
-    try:
-        with zipfile.ZipFile(path) as archive:
-            infos = archive.infolist()
-            if len(infos) > MAX_ENTRIES:
-                _refuse(path, 'it holds %d parts, over the limit of %d'
-                        % (len(infos), MAX_ENTRIES))
-            total = 0
-            for info in infos:
-                name = info.filename
-                parts = name.replace('\\', '/').split('/')
-                if name.startswith(('/', '\\')) or '..' in parts or ':' in parts[0]:
-                    _refuse(path, 'a part name points outside the package (%r)' % name)
-                total += info.file_size
-                if (info.file_size > RATIO_FLOOR and
-                        info.file_size > MAX_RATIO * max(info.compress_size, 1)):
-                    _refuse(path, 'part %r unpacks to over %dx its packed size '
-                            '(a likely zip bomb)' % (name, MAX_RATIO))
-            if total > MAX_UNPACKED:
-                _refuse(path, 'it unpacks to %d MB, over the %d MB limit'
-                        % (total // MB, MAX_UNPACKED // MB))
-            # zipfile stops at each entry's declared size and checks its CRC,
-            # so the sizes checked above bound what these reads can return.
-            for info in infos:
-                if info.filename.lower().endswith(('.xml', '.rels')):
-                    data = archive.read(info.filename)
-                    if b'<!DOCTYPE' in data or b'<!ENTITY' in data:
-                        _refuse(path, 'part %r declares a DOCTYPE or entity, '
-                                'which Word never writes' % info.filename)
-    except zipfile.BadZipFile as exc:
-        _refuse(path, 'it is not a readable Word package (%s)' % exc)
+def _check_package(path, archive):
+    infos = archive.infolist()
+    if len(infos) > MAX_ENTRIES:
+        _refuse(path, 'it holds %d parts, over the limit of %d' % (len(infos), MAX_ENTRIES))
+    total = 0
+    for info in infos:
+        name = info.filename
+        parts = name.replace('\\', '/').split('/')
+        if name.startswith(('/', '\\')) or '..' in parts or ':' in parts[0]:
+            _refuse(path, 'a part name points outside the package (%r)' % name)
+        if (info.file_size > RATIO_FLOOR and
+                info.file_size > MAX_RATIO * max(info.compress_size, 1)):
+            _refuse(path, 'part %r unpacks to over %dx its packed size '
+                    '(a likely zip bomb)' % (name, MAX_RATIO))
+        total += info.file_size
+    if total > MAX_UNPACKED:
+        _refuse(path, 'it unpacks to %d MB, over the %d MB limit'
+                % (total // MB, MAX_UNPACKED // MB))
+    # The sizes above come from the package's own headers. That is safe to
+    # rely on: zipfile stops reading an entry at its declared size and then
+    # fails its CRC check, so a part cannot unpack to more than it declares.
 
 
 def open_docx(path):
-    """check_docx, then open the package for reading."""
-    check_docx(path)
-    return zipfile.ZipFile(path)
+    """Check a Word package and return it open for reading.
+
+    The package is opened once, so the file checked is the file read."""
+    check_file(path, 'docx')
+    with open(path, 'rb') as f:
+        if f.read(4) != b'PK\x03\x04':
+            _refuse(path, 'it is not a Word (.docx) file')
+    try:
+        archive = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as exc:
+        _refuse(path, 'it is not a readable Word package (%s)' % exc)
+    try:
+        _check_package(path, archive)
+    except InputRefused:
+        archive.close()
+        raise
+    return archive
+
+
+def check_docx(path):
+    open_docx(path).close()
+
+
+def parse_xml(data, label):
+    """Parse XML safely; refuse it if it declares a DOCTYPE. `label` names
+    the file (and part) in the refusal message."""
+    root = etree.fromstring(data, parser=XML_PARSER)
+    if root.getroottree().docinfo.doctype:
+        _refuse(None, 'it declares a DOCTYPE, which Word never writes '
+                '(how entity-expansion attacks start)', label=label)
+    return root
+
+
+def read_xml(archive, part):
+    """Read and parse one part of a package opened with open_docx."""
+    return parse_xml(archive.read(part), '%s (part %s)' % (Path(archive.filename).name, part))
+
+
+def parse_xml_file(path):
+    """parse_xml for an XML file on disk, such as an unpacked Word part."""
+    return etree.ElementTree(parse_xml(_read_capped(path, 'docx'), Path(path).name))
 
 
 def check_pdf(path):
     check_file(path, 'pdf')
-    if _head(path, 5) != b'%PDF-':
-        _refuse(path, 'it is not a PDF file')
+    with open(path, 'rb') as f:
+        if f.read(5) != b'%PDF-':
+            _refuse(path, 'it is not a PDF file')
 
 
 def read_text(path, encoding='utf-8'):
     """Read a text file after the size, binary and encoding checks."""
-    check_file(path, 'text')
-    raw = Path(path).read_bytes()
+    raw = _read_capped(path, 'text')
     if b'\x00' in raw:
         _refuse(path, 'it contains binary data, not text')
     try:

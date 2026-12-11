@@ -45,8 +45,7 @@ def cell_text(cell):
 
 def load_tables(path):
     with input_guard.open_docx(path) as z:
-        root = etree.fromstring(z.read('word/document.xml'), parser=etree.XMLParser(
-            resolve_entities=False, no_network=True))
+        root = input_guard.read_xml(z, 'word/document.xml')
     return root.find(W + 'body').findall(W + 'tbl')
 
 

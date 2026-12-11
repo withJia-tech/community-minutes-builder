@@ -20,7 +20,6 @@ W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 WP = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
-PARSER = etree.XMLParser(resolve_entities=False, no_network=True)
 MAX_DPI = 600
 
 
@@ -30,7 +29,7 @@ def doc_path(unpacked):
 
 def rels(unpacked):
     path = Path(unpacked) / 'word' / '_rels' / 'document.xml.rels'
-    root = etree.parse(str(path), parser=PARSER).getroot()
+    root = input_guard.parse_xml_file(path).getroot()
     return {rel.get('Id'): rel.get('Target') for rel in root
             if rel.get('Type', '').endswith('/image')}
 
@@ -65,7 +64,7 @@ def _drawings(tree, rid):
 
 
 def cmd_inspect(args):
-    tree = etree.parse(str(doc_path(args.unpacked)), parser=PARSER)
+    tree = input_guard.parse_xml_file(doc_path(args.unpacked))
     rmap = rels(args.unpacked)
     body = tree.getroot().find(W + 'body')
     if body is None or not body.findall(W + 'tbl'):
@@ -96,7 +95,7 @@ def cmd_swap(args):
     if args.rid not in rmap:
         raise ValueError('no image relationship %s in this document' % args.rid)
     target = checked_media_target(args.unpacked, rmap[args.rid])
-    tree = etree.parse(str(doc_path(args.unpacked)), parser=PARSER)
+    tree = input_guard.parse_xml_file(doc_path(args.unpacked))
     drawings = _drawings(tree, args.rid)
 
     input_guard.check_pdf(args.pdf)
