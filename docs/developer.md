@@ -358,6 +358,14 @@ marketplaces, so users also run `/plugin marketplace update` to see a new
 release. If you would rather every commit reach users, delete `version`
 from `plugin.json` and Claude Code will use the commit instead.
 
+**0.5.1** tidies the input guard against the textbook references (Python's
+XML and zipfile docs, defusedxml, OWASP's file upload cheat sheet, Pillow's
+security notes). No limit changes. All XML is now parsed by one safe parser
+in `input_guard.py`, which refuses any DOCTYPE in the parsed document (the
+first version searched the raw bytes and missed one written in UTF-16). A
+Word package is opened once, so the file checked is the file read; text is
+read with a hard cap. `tools/leak_check.py` now uses the guard too.
+
 **0.5.0** adds a first-round input guard (`scripts/input_guard.py`). Every
 script now checks an input file before parsing it and stops with a plain
 "refused" message if the file looks malicious or malformed. Behaviour changes

@@ -27,7 +27,6 @@ V = '{urn:schemas-microsoft-com:vml}'
 W14 = '{http://schemas.microsoft.com/office/word/2010/wordml}'
 W15 = '{http://schemas.microsoft.com/office/word/2012/wordml}'
 PKG_REL = '{http://schemas.openxmlformats.org/package/2006/relationships}'
-PARSER = etree.XMLParser(resolve_entities=False, no_network=True)
 HEADER_WORDS = {'item', 'no.', 'no', 'number'}
 ANCHOR_PREFIX = 'cmb_'
 
@@ -129,7 +128,7 @@ def _continues_merge(tc):
 def _relationships(archive, names):
     if 'word/_rels/document.xml.rels' not in names:
         return {}
-    root = etree.fromstring(archive.read('word/_rels/document.xml.rels'), parser=PARSER)
+    root = input_guard.read_xml(archive, 'word/_rels/document.xml.rels')
     return {rel.get('Id'): rel.get('Target') for rel in root.iter(PKG_REL + 'Relationship')}
 
 
@@ -211,10 +210,10 @@ def _rows(table, rels, archive, names, errors):
 def _comments(archive, names, rows):
     if 'word/comments.xml' not in names:
         return {}
-    root = etree.fromstring(archive.read('word/comments.xml'), parser=PARSER)
+    root = input_guard.read_xml(archive, 'word/comments.xml')
     extended = {}
     if 'word/commentsExtended.xml' in names:
-        ext = etree.fromstring(archive.read('word/commentsExtended.xml'), parser=PARSER)
+        ext = input_guard.read_xml(archive, 'word/commentsExtended.xml')
         for item in ext.iter(W15 + 'commentEx'):
             extended[item.get(W15 + 'paraId')] = (item.get(W15 + 'done') in ('1', 'true'),
                                                   item.get(W15 + 'paraIdParent'))
@@ -248,7 +247,7 @@ def read_doc(path):
     try:
         with input_guard.open_docx(path) as archive:
             names = set(archive.namelist())
-            root = etree.fromstring(archive.read('word/document.xml'), parser=PARSER)
+            root = input_guard.read_xml(archive, 'word/document.xml')
             rels = _relationships(archive, names)
             errors = []
             body = root.find(W + 'body')

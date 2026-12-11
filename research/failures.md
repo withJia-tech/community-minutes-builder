@@ -259,3 +259,34 @@ that reads a `.docx`, PDF, transcript or JSON file
   `test_attendance_audit_parser_no_longer_expands_entities`, and the rest of
   the suite unchanged. The two attendance tests were confirmed to fail
   before the fix.
+
+## 16. Review of the input guard against textbook references (synthetic)
+
+`skills/ccc-minutes-builder/scripts/input_guard.py`
+
+- **Symptom.** Found on review against the Python docs ("XML
+  vulnerabilities", zipfile "Decompression pitfalls"), the defusedxml
+  README, the OWASP File Upload Cheat Sheet and Pillow's security notes.
+  Three gaps: the DOCTYPE rule searched raw bytes for `<!DOCTYPE`, which a
+  part written in UTF-16 hides; six scripts each built their own XML parser,
+  and `tools/leak_check.py` (added after entry 15) used lxml's default one;
+  and a Word package was opened twice, once to check and once to read.
+- **Root cause.** The DOCTYPE check ran on bytes instead of on the parsed
+  document, and there was no single place that owned XML parsing.
+- **Smallest fix.** One parser, `input_guard.XML_PARSER`, used through
+  `parse_xml` / `read_xml` / `parse_xml_file`, which refuse a document whose
+  parsed form has a DOCTYPE (defusedxml's `forbid_dtd` rule). `open_docx`
+  checks and returns the same open package. Text is read with a hard cap of
+  the limit plus one byte. `leak_check.py` goes through the guard. Checked
+  and kept as they were: zipfile stops each entry at its declared size and
+  fails the CRC, so header sizes can bound the zip-bomb check; Pillow's
+  `DecompressionBombWarning` is already treated as an error.
+- **Pinned by.** `tests/test_input_guard.py`: true positives
+  `test_doctype_hidden_by_utf16_is_still_refused`,
+  `test_doctype_in_word_xml_is_refused`,
+  `test_leak_check_refuses_a_renamed_file`,
+  `test_text_that_grows_past_the_cap_is_refused`; regressions
+  `test_ordinary_word_xml_still_parses`,
+  `test_shared_parser_does_not_expand_entities`, and
+  `test_every_script_parses_xml_through_the_guard` (no script or tool builds
+  its own parser again).

@@ -12,7 +12,7 @@ import zipfile
 from lxml import etree
 
 from docx_layout import W
-from docx_model import PARSER, PKG_REL
+from docx_model import PKG_REL
 from minutes_model import now_utc
 import input_guard
 
@@ -35,7 +35,7 @@ def _write(dst, members):
 
 
 def _xml(data):
-    return etree.fromstring(data, parser=PARSER)
+    return input_guard.parse_xml(data, 'a part of the Word file')
 
 
 def _bytes(root):

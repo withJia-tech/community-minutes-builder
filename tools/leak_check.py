@@ -22,12 +22,12 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import zipfile
-
-from lxml import etree
 
 REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = REPO / 'skills' / 'ccc-minutes-builder' / 'scripts'
 FORUMS = REPO / 'skills' / 'ccc-minutes-builder' / 'references' / 'forums'
+sys.path.insert(0, str(SCRIPTS))
+import input_guard  # noqa: E402  (lives with the skill's scripts)
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 SUFFIXES = ('.docx', '.pdf', '.txt', '.md')
 WORD = re.compile(r"[a-z0-9]+(?:['’.,][a-z0-9]+)*")
@@ -37,14 +37,16 @@ FIGURE = re.compile(r'\$?\d[\d,]*(?:\.\d+)?%?')
 def read_text(path):
     path = Path(path)
     if path.suffix == '.docx':
-        with zipfile.ZipFile(path) as z:
-            root = etree.fromstring(z.read('word/document.xml'))
+        with input_guard.open_docx(path) as z:
+            root = input_guard.read_xml(z, 'word/document.xml')
         return '\n'.join(''.join(t.text or '' for t in p.iter(W + 't'))
                          for p in root.iter(W + 'p'))
     if path.suffix == '.pdf':
+        input_guard.check_pdf(path)
         return subprocess.run(['pdftotext', '-layout', str(path), '-'], check=True,
-                              capture_output=True, text=True).stdout
-    return path.read_text(encoding='utf-8')
+                              capture_output=True, text=True,
+                              timeout=input_guard.SUBPROCESS_TIMEOUT).stdout
+    return input_guard.read_text(path)
 
 
 def section(markdown, heading):
@@ -146,9 +148,13 @@ def main(argv=None):
     if a.n < 4:
         print('ERROR  -n below 4 flags ordinary phrases; use 4 or more')
         return 2
-    forum_texts, examples = load_examples(a.forum, a.exemplars)
-    leaks = check(read_text(a.output), [read_text(p) for p in a.sources], examples,
-                  allowed_patterns(forum_texts), a.n)
+    try:
+        forum_texts, examples = load_examples(a.forum, a.exemplars)
+        output, sources = read_text(a.output), [read_text(p) for p in a.sources]
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print('ERROR  %s' % exc)
+        return 2
+    leaks = check(output, sources, examples, allowed_patterns(forum_texts), a.n)
     for name, kind, text in leaks:
         print('LEAK   %-6s from %s: "%s"' % (kind, name, text))
     print('LEAK CHECK: %s (%d example(s), %d finding(s))'

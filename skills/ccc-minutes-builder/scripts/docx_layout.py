@@ -47,8 +47,7 @@ def cell_text(cell):
 def load(path):
     try:
         with input_guard.open_docx(path) as archive:
-            raw = archive.read('word/document.xml')
-        root = etree.fromstring(raw, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+            root = input_guard.read_xml(archive, 'word/document.xml')
     except (OSError, KeyError, zipfile.BadZipFile, etree.XMLSyntaxError) as exc:
         raise DocumentShapeError('unreadable DOCX package: %s' % exc) from exc
     if root.find(W + 'body') is None:
