@@ -11,82 +11,119 @@
   <header class="site">
     <p class="crumb"><a href="./">Live demo</a> · Get the minutes builder</p>
     <h1>Get the minutes builder</h1>
-    <p class="lede">Write the committee's minutes with your own AI, the same way every month. If you use the Claude app, start with the steps below. If you use another AI, <a href="#any-ai">go to Any other AI</a>.</p>
+    <p class="lede">Write the committee's minutes with your own AI, the same way every month. Use the Claude app? Follow the steps below. Use another AI? <a href="#any-ai">Go to Any other AI</a>.</p>
   </header>
 
   <main>
     <section class="notice" aria-label="Before you start">
       <h2>Before you start</h2>
       <ul>
-        <li><strong>Illustrative only.</strong> The examples, names and figures in this project are invented. Nothing here is a real committee's minutes.</li>
-        <li><strong>Check your agency's rules first.</strong> Minutes and attendance sheets can be classified. Make sure you are allowed to give them to the AI service you use.</li>
-        <li><strong>A pass is not approval.</strong> The checks find gaps. The committee still reviews and signs the minutes.</li>
+        <li><strong>Illustrative only.</strong> The examples, names and figures in this project are made up.</li>
+        <li><strong>Check your rules.</strong> Make sure you are allowed to give meeting papers to the AI you use.</li>
+        <li><strong>The committee still approves.</strong> The AI helps you write and check. It does not approve the minutes.</li>
       </ul>
     </section>
 
     <section class="door door-main" id="claude-app" aria-labelledby="h-app">
       <p class="tag tag-best">Start here</p>
       <h2 id="h-app">Claude app</h2>
-      <p class="sub">claude.ai on the web, or the Claude desktop app. Steps 1 to 3 are done once.</p>
-      <ol class="steps">
-        <li><a class="button" href="downloads/ccc-minutes-builder.zip" download>Download the minutes builder</a>
-          <br>Keep the file as it is. Don't unzip it.</li>
-        <li>In Claude, open <strong>Settings</strong>, then <strong>Capabilities</strong>, and turn on <strong>Code execution and file creation</strong>. This lets Claude check the minutes.</li>
-        <li>Click <strong>Plugins</strong> in the sidebar, then <strong>Add</strong>, then <strong>Upload plugin</strong>, and pick the file from step 1.
+      <p class="sub">claude.ai or the Claude desktop app.</p>
+
+      <h3 class="phase">Once: set up</h3>
+      <ol class="cards">
+        <li class="card">
+          <p class="do">Download the minutes builder. Don't unzip it.</p>
+          <a class="button" href="downloads/ccc-minutes-builder.zip" download>Download</a>
+        </li>
+        <li class="card">
+          <p class="do">In Claude, go to <strong>Settings</strong> › <strong>Capabilities</strong>. Turn on <strong>Code execution and file creation</strong>.</p>
+        </li>
+        <li class="card">
+          <p class="do">Click <strong>Plugins</strong> › <strong>Add</strong> › <strong>Upload plugin</strong>. Pick the file you downloaded.</p>
           <details>
-            <summary>Don't see Plugins?</summary>
-            <p>Go to <strong>Customize</strong>, then <strong>Skills</strong>. Click <strong>+</strong>, then <strong>Create skill</strong>, then <strong>Upload a skill</strong>, and pick the file. If the button is missing on a work account, ask your admin to allow skills.</p>
-          </details></li>
-        <li>For each meeting, start a new chat. Attach last month's minutes, the attendance sheet, the slides, your notes and the committee profile. Then paste the request:
-          <div class="request">
-            <p id="request-app">Prepare the [month] minutes for [committee] from the attached records. Show me your questions first. Do not add anything that is not in the records.</p>
-            <button type="button" class="copy" data-copy="request-app">Copy the request</button>
-          </div>
-          Replace the words in [brackets] before you send it.</li>
+            <summary>No Plugins in your sidebar?</summary>
+            <p>Go to <strong>Customize</strong> › <strong>Skills</strong> › <strong>+</strong> › <strong>Create skill</strong> › <strong>Upload a skill</strong>. Pick the file.</p>
+          </details>
+        </li>
       </ol>
-      <div class="back">
-        <h3>What you get back</h3>
-        <ol>
-          <li><strong>Questions only you can answer</strong>, such as who proposed and seconded, or a name it couldn't read. Answer them in the chat.</li>
-          <li><strong>A Word draft.</strong> Anything still unsure is marked [TBC] with a comment beside it.</li>
-          <li><strong>A verdict:</strong> FAIL means something is missing or wrong. PASS WITH WARNINGS means read each warning and decide. PASS means it is ready for the chair's review, not approved.</li>
-        </ol>
-        <p>Changed the draft in Word? Save it as a new file, attach it, and ask: <em>"Is this ready to send?"</em></p>
-      </div>
+
+      <h3 class="phase">Every meeting</h3>
+      <ol class="cards" start="4">
+        <li class="card">
+          <p class="do">Start a new chat. Attach last month's minutes, the attendance sheet, the slides, your notes, the recording's transcript and the committee profile.</p>
+        </li>
+        <li class="card">
+          <p class="do">Fill in the two boxes. Copy the request and paste it into the chat.</p>
+          <div class="builder" data-builder>
+            <label>Month <input type="text" data-field="month" placeholder="e.g. March 2026" autocomplete="off"></label>
+            <label>Committee <input type="text" data-field="committee" placeholder="e.g. Harmony CCC" autocomplete="off"></label>
+            <p class="request" data-request>Prepare the [month] minutes for [committee] from the attached records. Show me your questions first. Do not add anything that is not in the records.</p>
+            <button type="button" class="button copy" data-copy>Copy the request</button>
+          </div>
+        </li>
+        <li class="card">
+          <p class="do">Answer Claude's questions. For example: who proposed and seconded, or a name it couldn't read.</p>
+        </li>
+        <li class="card">
+          <p class="do">Get your Word draft. Anything not yet sure is marked <strong>[TBC]</strong>, short for "to be confirmed".</p>
+          <p class="see">Claude then tells you if the draft is ready for the chair. If it isn't, it lists what to fix.</p>
+        </li>
+      </ol>
+      <p class="tip">Changed the draft in Word? Save it as a new file, attach it, and ask: <em>"Is this ready to send?"</em></p>
     </section>
 
-    <h2 class="others">Another way</h2>
-    <div class="doors doors-one">
-      <section class="door" id="any-ai" aria-labelledby="h-any">
-        <p class="tag tag-limited">Drafting only</p>
-        <h2 id="h-any">Any other AI</h2>
-        <p class="sub">ChatGPT, Copilot, Grok, Qwen, Gemini or any chat assistant.</p>
-        <ol class="steps">
-          <li><a class="button" href="downloads/minutes-instructions.md" download>Download the instructions</a></li>
-          <li>Start a new chat. Attach the instructions file and the meeting records, then paste the request:
-            <div class="request">
-              <p id="request-any">Prepare the [month] minutes for [committee] from the attached records. Show me your questions first. Do not add anything that is not in the records.</p>
-              <button type="button" class="copy" data-copy="request-any">Copy the request</button>
-            </div></li>
-          <li>Answer its questions. Paste the draft text it gives you into last month's Word file.</li>
-          <li>Before you send the draft to the chair, go through every [TBC] and every item on the AI's list of gaps yourself.</li>
-        </ol>
-        <p class="note warn"><strong>Honest limit:</strong> these assistants can't run the checks, so nothing checks the names, dates and figures for you on this door. The AI is told never to say PASS or FAIL. A checker that runs in your browser is planned.</p>
-      </section>
-
-    </div>
+    <section class="door door-main door-other" id="any-ai" aria-labelledby="h-any">
+      <p class="tag tag-limited">Writes the draft. You check it.</p>
+      <h2 id="h-any">Any other AI</h2>
+      <p class="sub">ChatGPT, Copilot, Grok, Qwen, Gemini or any chat assistant.</p>
+      <ol class="cards">
+        <li class="card">
+          <p class="do">Download the instructions. Keep the file.</p>
+          <a class="button" href="downloads/minutes-instructions.md" download>Download</a>
+        </li>
+        <li class="card">
+          <p class="do">Start a new chat. Attach the instructions and the meeting papers.</p>
+        </li>
+        <li class="card">
+          <p class="do">Fill in the two boxes. Copy the request and paste it into the chat.</p>
+          <div class="builder" data-builder>
+            <label>Month <input type="text" data-field="month" placeholder="e.g. March 2026" autocomplete="off"></label>
+            <label>Committee <input type="text" data-field="committee" placeholder="e.g. Harmony CCC" autocomplete="off"></label>
+            <p class="request" data-request>Prepare the [month] minutes for [committee] from the attached records. Show me your questions first. Do not add anything that is not in the records.</p>
+            <button type="button" class="button copy" data-copy>Copy the request</button>
+          </div>
+        </li>
+        <li class="card">
+          <p class="do">Answer its questions. Paste the draft into last month's Word file.</p>
+        </li>
+        <li class="card">
+          <p class="do">Check it yourself: go through every [TBC] and every gap the AI lists, against the meeting papers.</p>
+          <p class="see">These assistants can't run the checks, so this step is yours.</p>
+        </li>
+      </ol>
+    </section>
   </main>
 
   <footer class="site">
-    <p>Rules version {{VERSION}}. Everyone on the same version gets minutes that read the same. Source: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>. Want to see the checks first? Try the <a href="./">live demo</a>. Developers using Claude Code: see the <a href="https://github.com/withJia-tech/community-minutes-builder/blob/main/docs/developer.md#install">install notes</a>.</p>
+    <p>Rules version {{VERSION}}. Everyone on the same version gets minutes that read the same. Source: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>. Want to see it work first? Try the <a href="./">live demo</a>. Developers using Claude Code: see the <a href="https://github.com/withJia-tech/community-minutes-builder/blob/main/docs/developer.md#install">install notes</a>.</p>
   </footer>
   <script>
-    document.querySelectorAll('button.copy').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var text = document.getElementById(b.dataset.copy).textContent;
-        navigator.clipboard.writeText(text).then(function () {
-          b.textContent = 'Copied';
-          setTimeout(function () { b.textContent = 'Copy the request'; }, 2000);
+    document.querySelectorAll('[data-builder]').forEach(function (box) {
+      var out = box.querySelector('[data-request]');
+      var button = box.querySelector('[data-copy]');
+      function text() {
+        var month = box.querySelector('[data-field="month"]').value.trim() || '[month]';
+        var committee = box.querySelector('[data-field="committee"]').value.trim() || '[committee]';
+        return 'Prepare the ' + month + ' minutes for ' + committee +
+          ' from the attached records. Show me your questions first. Do not add anything that is not in the records.';
+      }
+      box.querySelectorAll('input').forEach(function (input) {
+        input.addEventListener('input', function () { out.textContent = text(); });
+      });
+      button.addEventListener('click', function () {
+        navigator.clipboard.writeText(text()).then(function () {
+          button.textContent = 'Copied';
+          setTimeout(function () { button.textContent = 'Copy the request'; }, 2000);
         });
       });
     });

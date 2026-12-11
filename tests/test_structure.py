@@ -53,7 +53,8 @@ def test_volunteer_guide_is_free_of_developer_material():
     """Volunteers follow steps; file paths, commands and check files live in docs/developer.md."""
     text = GUIDE.read_text(encoding='utf-8')
     for word in ('/plugin', '.py', '.json', 'scripts/', 'skills/', 'portable/', 'tools/',
-                 'Python', 'repository', 'checker', 'helper', 'marker'):
+                 'Python', 'repository', 'checker', 'helper', 'marker', 'verdict',
+                 'PASS', 'FAIL'):
         assert word not in text, 'docs/volunteer-guide.md mentions %r' % word
 
 
