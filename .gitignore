@@ -45,6 +45,9 @@
 **/units*.json
 **/placements*.json
 **/placed*.json
+# The run log names files and verdicts; the saved outputs beside it hold content.
+**/run-log*.jsonl
+**/run-log/
 **/resolutions*.json
 **/semantic-*.json
 **/reconciliation*.json
