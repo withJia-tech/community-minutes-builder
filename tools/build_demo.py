@@ -4,7 +4,9 @@
     python tools/build_demo.py --out _site
 
 Copies demo/ (the page) and, into py/, the real engine modules from the skill
-plus the synthetic scenarios, with a manifest the page reads. Nothing is
+plus the synthetic scenarios, with a manifest the page reads. Also writes the
+"Get the minutes builder" page (get.html) and its downloads: the skill as a
+zip for the Claude app, and the generic instructions for any other assistant. Nothing is
 re-implemented for the browser: the page runs these exact files under
 Pyodide. The GitHub Pages workflow and the browser test both use this.
 """
@@ -13,6 +15,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import zipfile
 
 REPO = Path(__file__).resolve().parent.parent
 DEMO = REPO / 'demo'
@@ -20,6 +23,17 @@ SCRIPTS = REPO / 'skills' / 'ccc-minutes-builder' / 'scripts'
 ENGINE = ['annotate_docx.py', 'docx_comments.py', 'docx_layout.py', 'docx_model.py', 'facts.py',
           'lint_minutes.py', 'minutes_model.py', 'reconcile.py', 'reconcile_docx.py']
 PAGE = ['index.html', 'app.js', 'style.css']
+SKILL = REPO / 'skills' / 'ccc-minutes-builder'
+PLUGIN_JSON = REPO / 'plugins' / 'ccc-minutes-builder' / '.claude-plugin' / 'plugin.json'
+PORTABLE = REPO / 'portable' / 'minutes-instructions.md'
+
+
+def _skill_zip(dest):
+    """Zip the skill with a top-level ccc-minutes-builder/ folder, as the Claude app expects."""
+    with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(SKILL.rglob('*')):
+            if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc':
+                zf.write(path, Path(SKILL.name) / path.relative_to(SKILL))
 
 
 def _previous_build(folder):
@@ -43,6 +57,13 @@ def build(out):
         shutil.copyfile(src, out / 'py' / src.name)
     (out / 'py' / 'manifest.json').write_text(
         json.dumps({'files': [src.name for src in sources]}, indent=2) + '\n', encoding='utf-8')
+    version = json.loads(PLUGIN_JSON.read_text(encoding='utf-8'))['version']
+    (out / 'get.html').write_text(
+        (DEMO / 'get.html').read_text(encoding='utf-8').replace('{{VERSION}}', version),
+        encoding='utf-8')
+    (out / 'downloads').mkdir()
+    _skill_zip(out / 'downloads' / 'ccc-minutes-builder.zip')
+    shutil.copyfile(PORTABLE, out / 'downloads' / PORTABLE.name)
     (out / '.nojekyll').write_text('', encoding='utf-8')
     return out
 
