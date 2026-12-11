@@ -195,7 +195,8 @@ def test_core_rules_stay_forum_neutral():
 def test_forum_register_and_forum_files_agree():
     register = (FORUMS / 'index.md').read_text(encoding='utf-8')
     named = set(re.findall(r'`([\w-]+\.md)`', register))
-    present = {p.name for p in FORUMS.glob('*.md')} - {'index.md'}
+    present = {p.name for p in FORUMS.glob('*.md')
+               if p.name != 'index.md' and not p.name.startswith('_')}
     assert named == present, 'register names %s, folder has %s' % (sorted(named), sorted(present))
 
 

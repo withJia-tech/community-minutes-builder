@@ -478,7 +478,9 @@ community-minutes-builder/
 │       │   ├── review-contract.md  # ledger, states, reconciliation, answers
 │       │   ├── forums/
 │       │   │   ├── index.md        # committee names and abbreviations; when to ask
-│       │   │   └── ccc.md          # CCC layout, loaded only for CCC meetings
+│       │   │   ├── _template.md    # copy to add a committee
+│       │   │   ├── ccc.md          # CCC layout, loaded only for CCC meetings
+│       │   │   └── ccmc.md         # CCMC layout
 │       │   └── transcripts.md      # evidence rules for transcripts
 │       └── scripts/
 │           ├── docx_layout.py      # shared fail-closed document shape

@@ -17,7 +17,7 @@ it just has no forum file.
 | Abbreviation | Full name | Forum file | Notes |
 |---|---|---|---|
 | CCC | Citizens' Consultative Committee | `ccc.md` | Apex grassroots committee of a constituency |
-| CCMC | Community Club Management Committee | *no file yet* | Runs a community club |
+| CCMC | Community Club Management Committee | `ccmc.md` | Runs a community club |
 | C2E | Community Emergency and Engagement Committee | *no file yet* | Emergency preparedness and response |
 | RN | Residents' Network | *no file yet* | Zone-level; not the same as an RN Council |
 | RN Council | Residents' Network Council | *no file yet* | Constituency-level council of RNs |
@@ -25,11 +25,11 @@ it just has no forum file.
 | NC | Neighbourhood Committee | *no file yet* | Private estates |
 | WEC | Women's Executive Committee | *no file yet* | Linked to the Women's Integration Network (WIN) Council |
 | IAEC | Indian Activity Executive Committee | *no file yet* | Council is Narpani Pearavai |
-| — | Malay Activity Executive Committee | *no file yet* | Council is MESRA |
+| MAEC | Malay Activity Executive Committee | *no file yet* | Council is MESRA |
 | SCEC | Senior Citizens' Executive Committee | *no file yet* | |
 | — | Active Ageing Committee | *no file yet* | Council is the Active Ageing Council |
 | CSN | Community Sports Network | *no file yet* | |
-| — | Youth Network | *no file yet* | Part of the PA Youth Movement (PAYM) |
+| YN | Youth Network | *no file yet* | Part of the PA Youth Movement (PAYM) |
 | Harmony Circle | Racial and Religious Harmony Circle | *no file yet* | Run under MCCY, not PA; formerly IRCC |
 
 Sources: pa.gov.sg/our-network/grassroots-organisations,
