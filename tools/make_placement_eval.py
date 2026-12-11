@@ -27,57 +27,71 @@ from pathlib import Path
 
 ROW = re.compile(r'^\s*(\d{1,2}(?:\.\d{1,2}){1,3})\s{2,}(\S.*)$')
 TOP = re.compile(r'^\s*\d{1,2}\s{2,}[A-Z][A-Z\'’&,() -]+$')
-REMARK = re.compile(r'(\s+)(Info|Approved|All)\s*$')
-HEADING = re.compile(r'\s(Remarks?)\s*$', re.I)
+MARKING = re.compile(r'^\s*(restricted|confidential|official(?:\s*\(closed\))?'
+                     r'|sensitive.*|page \d+.*)\s*$', re.I)
+REMARK = re.compile(r'(?P<gap>\s+)(?P<word>Info|Approved|All)\s*$')
+REMARKS_HEADING = re.compile(r'^\s+(?P<word>Remarks?)\s*$', re.I)
 MIN_WORDS = 6
-MARKING = re.compile(r'^\s*(restricted|confidential|official(?:\s*\(closed\))?|sensitive.*|page \d+.*)\s*$', re.I)
+MIN_GAP = 2         # spaces that set a remark clear of the text
+COLUMN_SLACK = 3    # how far left of the column a remark word may start
 
 
 def remark_column(lines):
-    """Where the Remarks column starts: its heading, or else the column most
-    remark words start at when they stand clear of the text."""
+    """Return where the Remarks column starts, or None if there is none.
+
+    Use the column's heading if there is one; otherwise the place most
+    remark words start when they stand clear of the text.
+    """
     for line in lines:
-        m = HEADING.search(line)
-        if m and not line[:m.start()].strip():
-            return m.start(1)
-    starts = [m.start(2) for m in map(REMARK.search, lines) if m and len(m.group(1)) >= 2]
+        heading = REMARKS_HEADING.match(line)
+        if heading:
+            return heading.start('word')
+    starts = [m.start('word') for m in map(REMARK.search, lines)
+              if m and len(m.group('gap')) >= MIN_GAP]
     return max(set(starts), key=starts.count) if starts else None
 
 
 def split_remark(line, column):
-    """(text, remark). A remark word at the end of a line is the remark when
-    two or more spaces set it off, or when it starts in the Remarks column.
-    pdftotext -layout leaves only one space when a long line runs up to the
-    column, and the word would otherwise end up inside a sentence."""
+    """Return (text, remark) for one line; remark is None if there is none.
+
+    A remark word at the end of a line is the remark when it stands clear of
+    the text or starts in the Remarks column. pdftotext -layout leaves only
+    one space when a long line runs up to the column (failures.md, 16).
+    """
     m = REMARK.search(line)
-    if m and (len(m.group(1)) >= 2 or (column is not None and m.start(2) >= column - 3)):
-        return line[:m.start()], m.group(2)
+    if not m:
+        return line, None
+    clear = len(m.group('gap')) >= MIN_GAP
+    in_column = column is not None and m.start('word') >= column - COLUMN_SLACK
+    if clear or in_column:
+        return line[:m.start()], m.group('word')
     return line, None
 
 
 def rows(text):
-    """(number, text, remark) for each numbered row, continuation lines joined.
+    """Return (number, text, remark) for each numbered row.
 
-    The remark comes from the Remarks column (Info, Approved or All) and is
-    kept apart from the text, never left inside it."""
+    Continuation lines are joined to their row. The remark (Info, Approved
+    or All) is kept apart from the text, never left inside it.
+    """
     lines = text.splitlines()
     column = remark_column(lines)
-    out, current = [], None
+    out = []
     for line in lines:
-        if MARKING.match(line):
-            continue           # page header or footer, not content
-        m = ROW.match(line)
-        if m:
-            body, remark = split_remark(line, column)
-            current = [m.group(1), ROW.match(body).group(2).strip() if ROW.match(body) else '', remark]
-            out.append(current)
-        elif TOP.match(line) or not line.strip():
-            current = None if TOP.match(line) else current
-        elif current is not None and line.startswith(' '):
-            body, remark = split_remark(line, column)
-            current[1] += ' ' + body.strip()
-            current[2] = current[2] or remark
-    return [(n, ' '.join(t.split()), r) for n, t, r in out]
+        if MARKING.match(line) or not line.strip():
+            continue                    # page marking or blank line
+        if TOP.match(line):
+            out.append(None)            # a section heading ends the row
+            continue
+        body, remark = split_remark(line, column)
+        row = ROW.match(line)
+        if row:
+            out.append([row.group(1), body[row.start(2):], remark])
+        elif out and out[-1] and line.startswith(' '):
+            out[-1][1] += ' ' + body
+            out[-1][2] = out[-1][2] or remark
+    return [(number, ' '.join(words.split()), remark)
+            for number, words, remark in filter(None, out)]
 
 
 def main(argv=None):

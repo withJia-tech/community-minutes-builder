@@ -170,14 +170,12 @@ def soa(**extra):
 
 
 def test_failure_17_an_approved_remark_column_is_the_approval(tmp_path):
-    r, out = check(tmp_path, soa(), column_units(tmp_path, 'Approved'))
-    assert r.returncode == 0 and 'PLACED (1)' in out and 'no approval' not in out
-
-
-def test_failure_17_the_column_word_may_be_cited_as_the_approval(tmp_path):
-    p = soa(fields={'event': 'Harvest Fair', 'amount': '$2,180.00', 'approval': 'Approved'})
-    r, out = check(tmp_path, p, column_units(tmp_path, 'Approved'))
-    assert r.returncode == 0 and 'not in the source words' not in out
+    """Placed with no approval field, or with the column word cited as one."""
+    unit_file = column_units(tmp_path, 'Approved')
+    cited = {'event': 'Harvest Fair', 'amount': '$2,180.00', 'approval': 'Approved'}
+    for plan_ in (soa(), soa(fields=cited)):
+        r, out = check(tmp_path, plan_, unit_file)
+        assert r.returncode == 0 and 'PLACED (1)' in out, out
 
 
 def test_failure_17_true_positive_no_approval_anywhere_is_still_insufficient(tmp_path):

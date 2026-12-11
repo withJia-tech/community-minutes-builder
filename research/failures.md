@@ -313,9 +313,8 @@ accounts for 10 of the 18 hand-backs.
   remark, the remark rule is met, and the column word may be cited as the
   `approval` value. `placing.md` says so.
 - **Pinned by.** `tests/test_place.py`:
-  `test_failure_17_an_approved_remark_column_is_the_approval` and
-  `test_failure_17_the_column_word_may_be_cited_as_the_approval`
-  (regressions), and
+  `test_failure_17_an_approved_remark_column_is_the_approval` (regression:
+  with no approval field, or with the column word cited as one), and
   `test_failure_17_true_positive_no_approval_anywhere_is_still_insufficient`
   (a column that says `Info` and a sentence with no approval words is still
   "no approval").
