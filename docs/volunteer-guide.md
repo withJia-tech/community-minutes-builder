@@ -45,17 +45,15 @@ other):
 
 1. Collect the attendance sheet, the slides and any handouts.
 2. Take short notes.
-3. Want to record the meeting? Ask first. Read this out:
-   *"This meeting is being recorded only to help prepare the minutes. The
-   recording will be deleted once the minutes are approved. Please tell the
-   chair now if you object."*
-   If anyone objects, don't record.
+3. If the meeting is recorded, keep the recording. It is one of your
+   inputs, like the slides.
 
 ## After the meeting: write the draft
 
 1. Start a new chat.
 2. Attach the papers: last month's minutes, the attendance sheet, the
-   slides, your notes and the committee profile. On another AI, also attach
+   slides, your notes, the recording's transcript if there is one (most
+   recording apps can make one) and the committee profile. On another AI, also attach
    the instructions file.
 3. Paste this request. Replace the words in [brackets]:
 
