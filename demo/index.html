@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minutes Builder Demo</title>
+  <meta name="description" content="Live demo: guided drafting and edit reconciliation for committee minutes, running the real checker in your browser on invented meetings.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site">
+    <h1>Community Minutes Builder</h1>
+    <p class="lede">Volunteer secretaries draft committee minutes with their own AI assistants, then finish them in Word. This page shows what the checks catch. Every meeting, name and figure here is invented.</p>
+    <p id="status" class="status" role="status" aria-live="polite">Loading the checker into your browser…</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Scenes">
+    <button role="tab" id="tab-before" aria-controls="scene-before" aria-selected="true">1 · Before</button>
+    <button role="tab" id="tab-draft" aria-controls="scene-draft" aria-selected="false">2 · Guided drafting</button>
+    <button role="tab" id="tab-reconcile" aria-controls="scene-reconcile" aria-selected="false">3 · Edit reconciliation</button>
+  </nav>
+
+  <main>
+    <section id="scene-before" role="tabpanel" aria-labelledby="tab-before">
+      <p class="label label-illustration">Illustration. Not produced by the checker.</p>
+      <h2>A polished draft is not an accurate record</h2>
+      <ol class="story">
+        <li>
+          <h3>An AI drafts the minutes</h3>
+          <p>The draft reads well. Somewhere in it, last month's figure has been carried forward and a name is spelled the way the AI guessed.</p>
+        </li>
+        <li>
+          <h3>The secretary finishes it in Word</h3>
+          <p>A sentence about a resident's safety concern is cut for length. A percentage is retyped. A question left for the HDB officer is deleted.</p>
+        </li>
+        <li>
+          <h3>It goes for signature</h3>
+          <p>Nobody can see what changed between the draft and the signed record, or which facts anyone actually checked.</p>
+        </li>
+      </ol>
+      <p>The next two scenes run the real scripts, live, in your browser.</p>
+    </section>
+
+    <section id="scene-draft" role="tabpanel" aria-labelledby="tab-draft" hidden>
+      <p class="label label-simulated">The AI drafting step is pre-written for this demo: no AI runs in your browser. The Word file, its hidden row anchors and its question comments are made and read by the real scripts.</p>
+      <h2>Gaps stay visible, and nothing counts as checked</h2>
+      <p>Anything the records do not settle is marked <mark class="tbc">[TBC]</mark> in the text and asked as a Word comment beside it. Every row carries a hidden anchor so later edits can be traced. The evidence ledger starts with every row unverified.</p>
+      <div id="draft-view" class="rows" aria-live="polite"></div>
+      <h3>Evidence ledger</h3>
+      <div id="ledger-view"></div>
+    </section>
+
+    <section id="scene-reconcile" role="tabpanel" aria-labelledby="tab-reconcile" hidden>
+      <p class="label label-live">Live: the real reconciliation engine compares two invented Word files in your browser.</p>
+      <h2>What changed in Word, sorted by what needs attention</h2>
+      <div class="controls">
+        <label>Edit
+          <select id="scenario"></select>
+        </label>
+        <label class="check"><input type="checkbox" id="anchors" checked> Keep hidden row anchors</label>
+      </div>
+      <p id="scenario-note" class="note"></p>
+      <div class="views" role="tablist" aria-label="Version">
+        <button role="tab" data-view="original" aria-selected="false">Original</button>
+        <button role="tab" data-view="edited" aria-selected="false">Edited</button>
+        <button role="tab" data-view="reconciled" aria-selected="true">Reconciled</button>
+      </div>
+      <div id="verdict" class="verdict" aria-live="polite"></div>
+      <div id="view"></div>
+      <div id="downloads" class="downloads"></div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <p>Synthetic data only. Source, tests and evaluation: <a href="https://github.com/withJia-tech/community-minutes-builder">withJia-tech/community-minutes-builder</a>.</p>
+  </footer>
+</body>
+</html>

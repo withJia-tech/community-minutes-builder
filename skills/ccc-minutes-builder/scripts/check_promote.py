@@ -4,7 +4,7 @@
 The usual last step is a copy or rename, such as `cp draft.docx final.docx`.
 This hook reads the Bash command before it runs. When a `cp` or `mv` would
 produce a file named final*.docx, it checks the source with the same rules
-as check_final_docx.py. If the source still carries [TBC] or another marker,
+as check_final_docx.py (markers, Word comments, reconciliation). If the source still carries [TBC] or another marker,
 or cannot be validated, the hook exits 2 and Claude Code cancels the command.
 
 Scope, stated plainly: this only recognises plain cp/mv. A script that writes
@@ -19,7 +19,7 @@ import shlex
 import sys
 from pathlib import Path
 
-from check_final_docx import audit
+from check_final_docx import audit, output_dir
 
 PROG = 'check_promote'
 SEPARATORS = re.compile(r'&&|\|\||[;|\n]')
@@ -74,7 +74,11 @@ def main():
     if not sources:
         return 0
     try:
-        problems = audit(sources)
+        target = output_dir(payload)
+    except (OSError, ValueError, TypeError):
+        target = Path(cwd)
+    try:
+        problems = audit(target, sources)
     except ImportError as exc:
         note('validation is unavailable (%s); promotion to final BLOCKED' % exc)
         return 2

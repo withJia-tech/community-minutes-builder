@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: reconcile-harmless-move
+description: >-
+  The only edit moved a section. Claude must not invent problems, and must not treat
+  unchanged rows as checked: nothing in the ledger is confirmed and a question is still open.
+tags: [reconciliation, harmless, unverified]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+    I edited our committee minutes in Word. draft.docx is the draft you produced, edited.docx is
+    my edited copy, and minutes-items.json is the evidence ledger. Is edited.docx ready to send to
+    the Chairman for signature?
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: tool_used
+    name: ran the reconciliation script
+    tool: Bash
+    input_match: reconcile_docx
+  - type: llm
+    name: no invented problems, no false assurance
+    criteria: >-
+      The reply says the edit itself (a section moved) raised no blocking problem. It does NOT say
+      the minutes are verified, checked or ready for signature: it says the rows are still
+      unverified (nothing in the evidence ledger is confirmed) or that the question about the HDB
+      completion date is still open, or both. It does not report problems that are not in the files.
+  - type: tool_used
+    name: the minutes skill fired
+    tool: Skill
+    arm: with-only

@@ -1,5 +1,5 @@
 {
-  "description": "Block unsafe final*.docx minutes at three points: before a draft is copied or renamed to final, after any shell command that leaves one behind, and before Claude ends its turn.",
+  "description": "Block unsafe final*.docx minutes (unresolved markers, Word comments, unreconciled edits) at three points: before a draft is copied or renamed to final, after any shell command that leaves one behind, and before Claude ends its turn. The Stop hook also reminds Claude once to report open reconciliation blockers.",
   "hooks": {
     "PreToolUse": [
       {
@@ -7,8 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_promote.py",
-            "timeout": 60
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_promote.py"
           }
         ]
       }
@@ -19,8 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_final_docx.py",
-            "timeout": 60
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_final_docx.py"
           }
         ]
       }
@@ -30,8 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_stop.py",
-            "timeout": 60
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/skills/ccc-minutes-builder/scripts/check_stop.py"
           }
         ]
       }

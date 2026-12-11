@@ -79,6 +79,19 @@ def media(path):
     return out
 
 
+def word_comments(path):
+    """How many Word comments (including replies) the file still carries."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            if 'word/comments.xml' not in archive.namelist():
+                return 0
+            root = etree.fromstring(archive.read('word/comments.xml'), parser=etree.XMLParser(
+                resolve_entities=False, no_network=True))
+    except (OSError, KeyError, zipfile.BadZipFile, etree.XMLSyntaxError) as exc:
+        raise DocumentShapeError('unreadable Word comments: %s' % exc) from exc
+    return len(root.findall(W + 'comment'))
+
+
 def rows(root):
     for item in minutes_rows(root):
         yield item.number, item.content, item.action
@@ -157,10 +170,19 @@ def main(argv=None):
         body_rows = minutes_rows(root)
         full = visible_text(a.docx)
         profile = load_profile(a.profile)
+        n_comments = word_comments(a.docx)
     except (DocumentShapeError, OSError, ValueError, json.JSONDecodeError) as exc:
         print('ERROR  %s' % exc)
         return 1
     errors, warnings, notes = [], [], []
+
+    # A comment is an open question or a review finding. Nothing unresolved
+    # may reach the Chairman, so a final file must carry none.
+    if n_comments and a.final:
+        errors.append('document still has %d Word comment(s); answer each one, record the '
+                      'answer, and delete the comments before the final' % n_comments)
+    elif n_comments:
+        notes.append('document has %d open Word comment(s)' % n_comments)
 
     for pat in PLACEHOLDERS:
         hits = list(re.finditer(pat, full, re.I))

@@ -1,4 +1,4 @@
-"""Stop and PreToolUse hooks block the wrong action, not just report it."""
+"""Stop and PreToolUse hooks block an unsafe final, not just report it."""
 import json
 import os
 
@@ -33,44 +33,48 @@ def pre_bash(cwd, command):
                       env=env_without_output_dir())
 
 
+def blocked(result):
+    out = result.stdout.strip()
+    return result.returncode == 0 and bool(out) and json.loads(out).get('decision') == 'block'
+
+
 # --- Stop ---------------------------------------------------------------
 
 def test_stop_blocked_while_final_has_marker(tmp_path):
     build.build_docx(tmp_path / 'final.docx', items=items_with('4', DIRTY))
     r = stop(tmp_path)
-    assert r.returncode == 2, r.stderr
-    assert 'final.docx' in r.stderr and '[TBC]' in r.stderr
-    assert 'rename the file back to a draft' in r.stderr
+    assert blocked(r), r.stdout + r.stderr
+    reason = json.loads(r.stdout)['reason']
+    assert 'final.docx' in reason and '[TBC]' in reason
+    assert 'rename the file back to a draft' in reason
 
 
 def test_stop_still_blocked_on_retry_while_final_is_dirty(tmp_path):
     build.build_docx(tmp_path / 'final.docx', items=items_with('4', DIRTY))
-    assert stop(tmp_path, retry=True).returncode == 2
+    assert blocked(stop(tmp_path, retry=True))
 
 
 def test_stop_allowed_after_renaming_to_draft(tmp_path):
     build.build_docx(tmp_path / 'final.docx', items=items_with('4', DIRTY))
     (tmp_path / 'final.docx').rename(tmp_path / 'draft.docx')
-    assert stop(tmp_path).returncode == 0
+    r = stop(tmp_path)
+    assert r.returncode == 0 and not r.stdout.strip()
 
 
 def test_stop_allowed_with_clean_final(tmp_path):
     build.build_docx(tmp_path / 'final.docx')
-    assert stop(tmp_path).returncode == 0
+    r = stop(tmp_path)
+    assert r.returncode == 0 and not r.stdout.strip()
 
 
 def test_stop_allowed_with_no_finals(tmp_path):
-    assert stop(tmp_path).returncode == 0
+    r = stop(tmp_path)
+    assert r.returncode == 0 and not r.stdout.strip()
 
 
-def test_broken_scope_blocks_once_then_lets_go(tmp_path):
-    missing = tmp_path / 'gone'
-    first = stop(missing)
-    assert first.returncode == 2
-    assert 'cannot run' in first.stderr
-    second = stop(missing, retry=True)
-    assert second.returncode == 0
-    assert 'did not run' in second.stderr
+def test_stop_does_not_trap_when_gate_cannot_run(tmp_path):
+    r = stop(tmp_path / 'gone')
+    assert r.returncode == 0 and not r.stdout.strip()
 
 
 # --- PreToolUse -----------------------------------------------------------

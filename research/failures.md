@@ -137,3 +137,77 @@ Later entries should come from real, anonymised use. For each one:
 - **10. Calendar-year rollover was not assessed.** Fix: explicit
   `--report-year`; older dates now require human review. Test:
   `test_cross_year_stale_date_warns_and_blocks_final`.
+
+## 11. Paragraphs in one cell were glued together
+
+`skills/ccc-minutes-builder/scripts/docx_layout.py`
+
+- **Symptom.** A minutes row whose content cell starts with a heading
+  paragraph ("Chairman's report") and then a paragraph that begins with a
+  name gave the wrong title verdict in both directions. An untitled
+  "Alice Lim" passed, and a correctly titled "Mdm Alice Lim" was flagged
+  as missing its title.
+- **Root cause.** `cell_text` joined every run in the cell with no
+  separator, across paragraphs as well as within them. The text became
+  "reportAlice Lim", so the name and the title lost their word boundaries.
+- **Smallest fix.** Runs in one paragraph are still joined with nothing
+  (Word splits words across runs); paragraphs are now joined with a space.
+- **Pinned by.** `tests/test_docx_layout.py`:
+  `test_cell_paragraphs_are_separated` and
+  `test_untitled_name_after_a_heading_paragraph_is_still_flagged`
+  (regression: both failed before the fix) and
+  `test_titled_name_after_a_heading_paragraph_passes` (true positive in the
+  other direction: a correct title is not flagged).
+
+## 12–13. Gaps closed by the edit-reconciliation work (synthetic)
+
+- **12. Agreement passed as confirmation.** When the minutes and the
+  attendance evidence carried the same wrong name ("Alice Lee") or the same
+  wrong title, `attendance_audit.py` passed, because it only compared the two
+  with each other. Fix: optional `--profile` checks the minutes against the
+  approved register; a known misspelling or an unapproved title blocks, an
+  unknown name warns. Without `--profile` nothing changes. Tests:
+  `test_agreed_alias_passes_without_the_register` (the old behaviour, kept),
+  `test_agreed_alias_blocks_with_the_register`,
+  `test_agreed_wrong_title_blocks_with_the_register`,
+  `test_clean_attendance_passes_with_the_register` (true negative).
+- **13. A final file could still carry Word comments.** `lint_minutes.py
+  --final` printed "OK nothing flagged" for a file with an open review
+  question in a comment. Fix: any comment blocks the final; in a draft it is
+  a note. Tests: `test_final_with_a_word_comment_blocks`,
+  `test_draft_with_a_word_comment_only_notes_it`.
+
+## 14. Code-review findings on the reconciliation and harness work (synthetic)
+
+- **Titles compared across kinds.** A register listing only roles
+  ("Chairman", as the example profile does) blocked a correct "Mr". Fix:
+  `facts.title_conflicts` compares an honorific only with honorifics and a
+  role only with roles, in reconciliation and `attendance_audit.py`. Tests:
+  `test_a_role_only_register_does_not_judge_honorifics`,
+  `test_attendance_with_a_role_only_register_passes`; true positives
+  `test_an_honorific_register_still_catches_a_wrong_honorific`,
+  `test_attendance_role_title_is_checked_against_roles`.
+- **An answer to a fact without evidence.** Without a reconciliation report
+  `review_resolve.py` recorded any answer, and the final hook trusted the
+  report's own `resolution_status`, so editing the JSON passed the hook.
+  Fix: no report means no answer without `--evidence`; the hook counts a
+  blocker resolved only from `resolutions.json`. Tests:
+  `test_resolving_without_any_report_needs_evidence`,
+  `test_a_report_edited_to_say_resolved_does_not_pass_the_hook`,
+  `test_a_recorded_answer_without_evidence_does_not_pass_the_hook`; true
+  positive `test_a_recorded_answer_with_evidence_passes_the_hook`.
+- **A reminder on every turn.** The Stop hook blocked the first stop of every
+  turn while blockers were open. Fix: once per session and report version.
+  Test: `test_stop_reminder_is_not_repeated_every_turn`.
+- **Tools that delete or overwrite.** `build_demo.py` removed any `--out`
+  folder; `make_eval_inputs.py` replaced files with real-minutes names. Fix:
+  refuse unless it is their own output or `--force`. Tests:
+  `test_build_demo_refuses_a_folder_it_did_not_build`,
+  `test_eval_inputs_refuse_to_overwrite`.
+- **A placeholder message without the placeholder** (operator precedence).
+  Test: `test_filling_one_of_two_placeholders_names_it`.
+- **Eval cases that could pass while the behaviour failed**: a hidden
+  scaffold failure, an answer recorded outside the checked path, a blocked
+  final left behind, a missing profile, no setup check outside a checkout.
+  Fixed in the cases; `tests/test_eval_scaffolds.py` now runs every scaffold
+  and checks the graders without a model.

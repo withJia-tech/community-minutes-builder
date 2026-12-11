@@ -1,6 +1,6 @@
 ---
 name: ccc-minutes-builder
-description: "Build or audit signature-ready Citizens' Consultative Committee (CCC) and grassroots committee monthly minutes in Word. Use for drafting minutes from source records or checking attendance, official names and titles, terminology, dates, figures, slide-to-row coverage, stale carry-forwards, embedded tables, placeholders, spelling and formatting. Trigger for CCC or grassroots minutes even when the files have generic or misleading names; reconciliation and source traceability are mandatory outcomes."
+description: "Build or audit signature-ready Citizens' Consultative Committee (CCC) and grassroots committee monthly minutes in Word. Use for drafting minutes from source records, including a meeting transcript with the secretary's time-stamped markers, or checking attendance, official names and titles, terminology, dates, figures, slide-to-row coverage, stale carry-forwards, embedded tables, placeholders, spelling and formatting. Also use when the secretary has edited the draft in Word and asks whether it is ready: compare the edited copy with the draft and report what changed and what needs evidence. Trigger for CCC or grassroots minutes even when the files have generic or misleading names; reconciliation and source traceability are mandatory outcomes."
 ---
 
 # CCC minutes builder
@@ -19,12 +19,16 @@ Produce three things:
 2. a discrepancy list naming every unresolved attendance, source, term, title,
    date, figure or formatting issue; and
 3. a row-by-row source audit with an overall verdict: `PASS`,
-   `PASS WITH WARNINGS`, or `FAIL`.
+   `PASS WITH WARNINGS`, or `FAIL`; and
+4. when the secretary has edited the draft in Word, a reconciliation of the
+   edited copy against the draft (Phase 6).
 
 Never label an output final or signature-ready while any blocking item remains.
+A person's edit is not a confirmation, and unchanged text is not checked text.
 Do not add background knowledge, plausible connective detail, inferred views or
 events that are absent from the supplied records.
 
+<!-- claude-only -->
 ## Runtime requirements
 
 Use a filesystem, Python with `lxml` and Pillow, Poppler tools such as
@@ -51,8 +55,12 @@ Use the same fixed sequence on smaller models: preflight, extract, reconcile,
 draft, lint, render, row audit. Do not combine extraction and prose generation
 in one pass.
 
-Read `references/house-style.md` before writing any prose, and
-`references/docx-mechanics.md` before touching the .docx.
+Read `references/house-style.md` before writing any prose,
+`references/docx-mechanics.md` before touching the .docx,
+`references/transcripts.md` when a meeting transcript is supplied, and
+`references/review-contract.md` before writing the evidence ledger or
+reconciling an edited file.
+<!-- /claude-only -->
 
 ## Step 0 — Preflight the request and inputs
 
@@ -87,6 +95,10 @@ the current source exactly. Paraphrase only narrative material. Attach a source
 ID and location to every substantive row before polishing its prose. If the
 sources disagree, show the conflict; do not choose the more plausible version.
 
+A meeting tool's AI recap or summary is not a source: it is another model's
+reading of the meeting. A transcript is evidence of what was said, not of
+what was decided.
+
 ## Why the agency sections exist
 
 The agency reports (police, transport, housing, environment, town council,
@@ -114,6 +126,8 @@ for missing evidence only in the consolidated blocker list.
 | Meeting slide deck (PDF) | Agency and taskforce content, finance tables, dates |
 | Annexes (zip/PDFs) | Cross-references (municipal issues, outreach figures, grants) |
 | Secretary's own notes | Everything the deck cannot know — see "Gated items" |
+| Time-stamped markers (optional) | Which moments of a recording belong in the minutes |
+| Meeting transcript (optional, .vtt/.srt/.txt) | What was said and roughly when; never what was decided |
 
 ## Workflow
 
@@ -136,10 +150,15 @@ this step buries the problems inside fluent prose.
    Save the confirmed extraction as a small evidence JSON and run:
 
    ```bash
-   python scripts/attendance_audit.py draft.docx --evidence attendance.json
+   python scripts/attendance_audit.py draft.docx --evidence attendance.json \
+     --profile committee-profile.json
    ```
 
-   Do not continue to a clean final unless the comparator returns `PASS`.
+   The draft and the evidence can agree and both be wrong, when both were
+   copied from one mistaken source; `--profile` also checks every name and
+   title against the approved register. Do not continue to a clean final
+   unless the comparator returns `PASS` (or `PASS WITH WARNINGS` after the
+   secretary has confirmed each name it warns about).
 3. **Coverage**: map deck slides to minute rows both ways. Report slides with
    no row, and rows with no slide.
 4. **Recency** — see "Recency rule" below.
@@ -150,6 +169,20 @@ this step buries the problems inside fluent prose.
    from general-language probability.
 6. **Formatting**: run `scripts/lint_minutes.py` on last month's file to
    learn what already needs fixing.
+7. **Transcript** (only if one is supplied): follow
+   `references/transcripts.md` and run `scripts/transcript_windows.py`
+   with the secretary's markers. Only marker windows may feed the draft;
+   unmarked stretches go in the discrepancy list for the drafter to decide.
+   A `FAIL` blocks drafting from the transcript.
+<!-- claude-only -->
+8. **Evidence ledger**: write `minutes-items.json` (schema `cmb.items/1`,
+   described in `references/review-contract.md`), one record per minutes row
+   with a stable ID (`I-0001`, never renumbered), who raised what, the agency
+   response, any decision or commitment, the owner and deadline, and the
+   evidence with its source ID and location. What you matched yourself is
+   `suggested`; only what the secretary confirmed is `confirmed`, with who
+   confirmed it. Never mark anything confirmed on your own reading.
+<!-- /claude-only -->
 
 Output as a short table: item, what was found, what the drafter must decide.
 
@@ -164,6 +197,20 @@ separately at the end of the chat message, so the drafter can work either
 from the document or from the list. Use a consistent token —
 `[TBC]` — so Phase 4 can detect it mechanically. Remove it only after the
 underlying item is resolved; never delete a marker merely to pass the linter.
+
+<!-- claude-only -->
+Record each open question as an annotation on its ledger item, then give
+the secretary an annotated copy: every row anchored, every open question a
+Word comment beside the text it is about.
+
+```bash
+python scripts/annotate_docx.py draft.docx --items minutes-items.json \
+  --out draft-annotated.docx
+```
+
+Keep `draft-annotated.docx` unchanged: it is the original that Phase 6
+compares the secretary's edits against.
+<!-- /claude-only -->
 
 Draft from the reconciled evidence, not directly from the model's recollection
 of the files. Keep figures and formal terms verbatim. Use restrained past-tense
@@ -181,11 +228,16 @@ These cannot be derived from any file. Ask for them explicitly, and leave
   slide behind them
 - any handwritten name whose spelling is not certain
 - whose birthday celebration followed, if the house form mentions it
+- whether any recording was announced and agreed before it was made
+- who a transcript speaker label refers to
+- any decision or commitment heard only in a transcript, with no marker or note
 
 ### Phase 4 — Clean final
 
-Once the drafter has answered, produce a clean version with every `[TBC]`
-and every bracketed editorial note removed. Verify zero remain:
+If the secretary edited the draft in Word, complete Phase 6 first. Once the
+drafter has answered, produce a clean version with every `[TBC]`, every
+bracketed editorial note and every Word comment removed (a comment is an open
+question; the final gate blocks on any that remain). Verify zero remain:
 
 ```bash
 python scripts/lint_minutes.py final.docx --profile committee-profile.json --final
@@ -194,23 +246,32 @@ python scripts/lint_minutes.py final.docx --profile committee-profile.json --fin
 Nothing bracketed reaches the Chairman for signature. Flags belong in the
 chat and in the reconciliation list, never in the document that gets signed.
 
+<!-- claude-only -->
 When this skill is installed as a Claude Code plugin, hooks enforce this
 step on `final*.docx` immediately inside the working folder, or the explicit
-`CCC_MINUTES_OUTPUT_DIR` (drafts and subfolders are not checked):
+`CCC_MINUTES_OUTPUT_DIR` (drafts and subfolders are not checked). A final is
+unsafe when it has structural or marker failures, any Word comment, or, once
+`review/reconciliation.json` exists, is not the exact file last reconciled or
+still has an unresolved blocking finding.
 
-- a `cp`/`mv` that would turn a draft with markers into a final is cancelled
-  before it runs (`scripts/check_promote.py`);
-- after each shell command, `scripts/check_final_docx.py` reports any unsafe
-  final; and
-- you cannot end your turn while an unsafe final remains
-  (`scripts/check_stop.py`).
+- A `cp`/`mv` that would turn an unsafe draft into a final is cancelled
+  before it runs (`scripts/check_promote.py`).
+- After each shell command, `scripts/check_final_docx.py` reports any unsafe
+  final. It cannot undo the write, so when it blocks a final you just wrote,
+  rename that file back to a draft name (or delete the copy) and say so: a
+  blocked file must never be left looking final.
+- You cannot end your turn while a final still has a marker or comment, or
+  cannot be read (`scripts/check_stop.py`). The same hook also stops you
+  once while blocking reconciliation findings are unresolved: tell the user
+  what is still blocking.
 
-If a hook blocks, resolve the item from the source records, or rename the
-file back to a draft and tell the user what is missing. Never strip a marker
-or invent a fact just to get past it.
+If a hook blocks, resolve the item from the source records, or keep the
+document as a draft and tell the user what is missing. Never strip a marker,
+delete a comment or invent a fact just to get past it.
 
 Before releasing a final, install runtime dependencies and run
 `python scripts/preflight.py`. The plugin does not install dependencies.
+<!-- /claude-only -->
 
 Run the final linter against the whole DOCX package, including the attendance
 table, body, headers and footers. When a reusable committee profile is
@@ -245,6 +306,59 @@ python scripts/row_audit.py draft.docx --deck slides.pdf \
 
 Any row without a source gets named to the drafter. Do not quietly retain a
 row because it was there last month.
+
+### Phase 6 — Reconcile the secretary's Word edits
+
+Secretaries often finish the minutes in Word. Whenever the secretary returns
+an edited copy, and always before a final is made from one, compare it with
+the draft you produced:
+
+```bash
+python scripts/reconcile_docx.py --original draft.docx --edited edited.docx \
+  --out-dir review/
+```
+
+Add `--profile committee-profile.json` when the committee has a profile, so
+changed names and titles are checked against the approved register.
+
+<!-- claude-only -->
+Use `draft-annotated.docx` as the original when you annotated the draft, and
+add `--items minutes-items.json` so unchanged rows keep their ledger status.
+<!-- /claude-only -->
+
+Report from `review/reconciliation.md`, in this order:
+
+1. every **Blocking** finding: a deleted concern, decision, commitment or
+   safety issue; a changed figure, date, amount, agency, owner or name; a
+   removed picture; an open question deleted without an answer;
+2. every **Review required** finding: an ambiguous row the checker would not
+   guess about, a removed source pointer, a filled placeholder, a reworded
+   decision, new content with figures or names;
+3. the rows that are **still unverified**: unchanged, but not confirmed;
+4. the count of informational changes (moves, spelling, rewording with the
+   same facts), without listing each one.
+
+Never call the edited copy ready while a blocking finding is unresolved, and
+never describe unchanged rows as checked. Ask the secretary about each
+finding. Record each answer:
+
+```bash
+python scripts/review_resolve.py review/resolutions.json --finding F-1a2b3c4d5e \
+  --answer "Confirmed with the HDB officer" --by "Secretary" --evidence "SRC-02 slide 4"
+```
+
+A finding about a fact needs `--evidence` naming the source and location. An
+edit typed in Word is not evidence; if the secretary has no source, the item
+stays open. Never supply evidence on the secretary's behalf. Rerun with
+`--resolutions review/resolutions.json` until nothing blocks, and rerun on
+the exact file that will become the final.
+
+`review/semantic-requests.json` lists reworded sentences. Judge whether each
+revised sentence says the same thing as the original, write the answers in
+the format the file gives as `review/semantic-judgements.json`, and rerun with
+`--semantic review/semantic-judgements.json`. A judgement can only add a
+finding, never clear one. `review/reviewed.docx` is the edited copy with one
+Word comment per open finding, for a secretary who prefers to work in Word.
 
 ## Recency rule
 
