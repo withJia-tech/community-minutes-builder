@@ -617,6 +617,34 @@ Use bullets instead of a second sentence when a single report generated
 several distinct follow-ups — a reader scanning for what their committee
 owes should not have to parse a paragraph.
 
+See **Examples** below for one report written too long and the same report
+written right.
+
+## Attendance block
+
+Committee members and the constituency office and agency representatives.
+Members of *other* committees who signed the sheet as guests do not belong
+in the roster — In Attendance stops at agency and office representatives.
+They may still be named in the body where the Chairman thanked them.
+
+Categories: Present, Absent with Apologies, In Attendance.
+
+## Naming
+
+- **Political office holders** are written by their committee role, not their
+  ministerial title. Raw notes may abbreviate ("MOS"); the minutes say
+  *"Adviser, Mr [full name]"*.
+
+## Gated items specific to CCC
+
+- whose birthday celebration followed, if the house form mentions it
+
+## Standing wording
+
+- "Please refer to the <agency> slide deck for more information."
+
+## Examples
+
 **Example — too much**
 
 > Ms F from NEA shared the following update: (1) Dengue Situation Report —
@@ -637,25 +665,6 @@ owes should not have to parse a paragraph.
 The second keeps the rising trend, the cluster, the seasonal warning, the
 enforcement result, and the question a Minister asked that is still owed an
 answer. The addresses and sub-counts are on the slide.
-
-## Attendance block
-
-Committee members and the constituency office and agency representatives.
-Members of *other* committees who signed the sheet as guests do not belong
-in the roster — In Attendance stops at agency and office representatives.
-They may still be named in the body where the Chairman thanked them.
-
-Categories: Present, Absent with Apologies, In Attendance.
-
-## Naming
-
-- **Political office holders** are written by their committee role, not their
-  ministerial title. Raw notes may abbreviate ("MOS"); the minutes say
-  *"Adviser, Mr [full name]"*.
-
-## Gated items specific to CCC
-
-- whose birthday celebration followed, if the house form mentions it
 
 ---
 
