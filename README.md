@@ -1,10 +1,29 @@
 # Community Minutes Builder
 
+[![CI](https://github.com/withJia-tech/community-minutes-builder/actions/workflows/ci.yml/badge.svg)](https://github.com/withJia-tech/community-minutes-builder/actions/workflows/ci.yml)
+
 Committee minutes are written by volunteer secretaries who take turns, each
-in a personal capacity and each with their own AI subscription. There is no
-shared organisational account where one approved tool could sit for
-everyone. This repository gives every volunteer the same standard in a file
-they load into their own AI.
+using their own AI account. This project gives every secretary the same
+standard in one file they load into their own AI, so the minutes read the
+same whoever writes them.
+
+> **Volunteer secretary?** You don't need anything on this page.
+> 1. Go to the [get page](https://withjia-tech.github.io/community-minutes-builder/get.html) and follow the steps.
+> 2. Each month, follow the [volunteer guide](docs/volunteer-guide.md).
+
+## For builders: maturity at a glance
+
+| Area | Where it stands | Evidence |
+|---|---|---|
+| Status | Developer preview. Forum files for CCC and CCMC; more committees next | [Roadmap](#roadmap) |
+| Tests | Tests run on every pull request and on main, on Python 3.10 to 3.12 | [`tests/`](tests/), [CI](.github/workflows/ci.yml) |
+| Rules vs AI | Validation rules live in scripts that give the same answer every time. The AI drafts and calls them; it never decides a pass | [`scripts/`](skills/ccc-minutes-builder/scripts/), [how the checks work](docs/developer.md#checks-included-today) |
+| Guardrails | Claude Code hooks refuse to call a file final while questions, comments or unreadable content remain | [Enforcement hooks](docs/developer.md#enforcement-hooks-the-harness-blocks-the-wrong-action) |
+| Evals | Plugin eval cases (for example, a final with an open comment must be refused), plus scoring for agenda placement and attendance-sheet reading on held-out minutes | [`evals/`](plugins/ccc-minutes-builder/evals/), [`tools/`](tools/) |
+| Portability | The same rules for any chat assistant, generated from the skill; CI fails if they drift | [`portable/`](portable/) |
+| Honest gaps | Chat assistants other than Claude get the rules but no checks. A browser checker is planned | [Roadmap](#roadmap) |
+
+Full list of files, controls and evaluations: [`docs/reference.md`](docs/reference.md).
 
 ## The problem
 
@@ -18,15 +37,6 @@ names, dates, figures and carried-forward items every time. Because the job
 comes round rarely, each secretary is relearning it.
 
 ## The fix
-**Get the minutes builder:**
-<https://withjia-tech.github.io/community-minutes-builder/get.html> is the one
-link to send volunteers. It has three doors (Claude Code, the Claude app, any
-other AI), each with its download and three steps.
-
-This is a developer-preview implementation of evidence and formatting gates.
-A script `PASS` is not committee approval, and unsupported Word layouts are
-blocked rather than being mistaken for clean records.
-
 A portable skill. The shared standard travels with the file, not with an
 organisation account. It does two jobs:
 
@@ -49,23 +59,17 @@ flowchart LR
     C -->|clean| E[Secretary reviews<br/>committee approves]
 ```
 
-## Which version you use
+## How volunteers use it
 
-| You use | Load | Checking you get today |
+Two routes, both on the [get page](https://withjia-tech.github.io/community-minutes-builder/get.html):
+
+| Route | What the volunteer does | Checks |
 |---|---|---|
-| Claude Code | the plugin (below) | The AI runs every check, and hooks refuse a final that still has open questions |
-| Claude app or web, with skills | the `skills/ccc-minutes-builder` folder as a ZIP | The AI runs the checks where code execution is available; no hooks |
-| ChatGPT, Gemini, Grok, Qwen or another chat assistant | [`portable/minutes-instructions.md`](portable/minutes-instructions.md), attached to each chat | Same drafting rules. The checks run only when someone with Python runs them on your files (see the gap below) |
+| Claude app (start here) | Uploads one file once, then attaches the meeting papers and pastes one request | Run inside the chat |
+| Any other AI | Attaches one instructions file and the papers, pastes the same request | None yet: the secretary reviews the AI's gap table |
 
-Start with the [volunteer guide](docs/volunteer-guide.md). It covers set-up,
-the shared committee profile and the standard request text.
-
-Claude Code install:
-
-```text
-/plugin marketplace add withJia-tech/community-minutes-builder
-/plugin install ccc-minutes-builder@community-minutes-builder
-```
+Claude Code users install the plugin instead: see
+[Install](docs/developer.md#install).
 
 ## What AI does and does not do here
 
@@ -83,8 +87,8 @@ Claude Code install:
 - **Size has a cost.** The portable file is long (about 7,000 tokens), too long
   for some assistants' saved-instructions box, so attach it to each chat.
 - **The gap: chat assistants can't run the checks.** Without code execution,
-  the scripts don't run, so those volunteers still depend on someone with
-  Python. A browser checker is on the roadmap.
+  the scripts don't run, so those volunteers review the AI's gap table
+  themselves. A browser checker is on the roadmap.
 
 ## Roadmap
 
