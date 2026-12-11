@@ -25,8 +25,8 @@ def test_get_page_has_three_doors_and_its_downloads(tmp_path):
     # The Claude app is the start-here door, ahead of the other two.
     assert page.index('id="claude-app"') < page.index('id="any-ai"') < page.index('id="claude-code"')
     assert 'Start here' in page and 'Copy the request' in page
-    # Volunteers never see check files or install prerequisites on this page.
-    for jargon in ('.json', 'Poppler', 'Python', 'reload-plugins', 'hooks'):
+    # One person, one flow: no check files, install prerequisites or second person.
+    for jargon in ('.json', 'Poppler', 'Python', 'reload-plugins', 'hooks', 'helper'):
         assert jargon not in page, jargon
     assert '/plugin marketplace add withJia-tech/community-minutes-builder' in page
     assert '/plugin install ccc-minutes-builder@community-minutes-builder' in page
