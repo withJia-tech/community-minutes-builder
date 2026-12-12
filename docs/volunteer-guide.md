@@ -64,17 +64,20 @@ other):
    not read.
 4. Answer each question in the chat. Use the meeting papers, not your
    memory.
-   You will see the draft. Anything still unsure is marked **[TBC]**.
+   You will see the draft. Anything still unsure is marked **[TBC]**, short for "to be confirmed".
 
 ## Check the draft
 
-**On the Claude app**, the AI checks the draft and gives you a verdict:
+**On the Claude app**, Claude checks the draft and tells you if it is
+ready for the chair.
 
-| You see | What to do |
-|---|---|
-| **FAIL** | Something is missing or wrong. Find the answer in the meeting papers and tell the AI. Never delete a [TBC] just to make it pass. |
-| **PASS WITH WARNINGS** | Read each warning. Fix it, or tell the AI why it is fine. |
-| **PASS** | Ready for the chair to review. It is not approved yet. |
+1. If it isn't ready, Claude lists what to fix. Find each answer in the
+   meeting papers and tell Claude. Never delete a [TBC] just to get past
+   the check.
+2. If it has notes for you, read each one. Fix it, or tell Claude why it is
+   fine.
+3. When it says the draft is ready, it goes to the chair. It is not
+   approved yet.
 
 **On another AI**, nothing checks the draft for you. The AI gives you a
 table of gaps it found. Go through that table and every [TBC] yourself,

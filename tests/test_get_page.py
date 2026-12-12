@@ -24,9 +24,10 @@ def test_get_page_has_three_doors_and_its_downloads(tmp_path):
     # Claude Code is a developer route and lives in docs/developer.md.
     assert page.index('id="claude-app"') < page.index('id="any-ai"')
     assert 'id="claude-code"' not in page and 'developer.md#install' in page
-    assert 'Start here' in page and 'Copy the request' in page
+    assert 'Start here' in page and 'Copy the request' in page and 'data-field="month"' in page
     # One person, one flow: no check files, install prerequisites or second person.
-    for jargon in ('.json', 'Poppler', 'Python', 'reload-plugins', 'hooks', 'helper'):
+    for jargon in ('.json', 'Poppler', 'Python', 'reload-plugins', 'hooks', 'helper',
+                   'verdict', 'PASS', 'FAIL'):
         assert jargon not in page, jargon
     assert '/plugin' not in page
     assert 'Illustrative only' in page
