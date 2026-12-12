@@ -89,3 +89,27 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code
       - name: Validate packaged plugin manifests
         run: claude plugin validate . --strict
+
+  version-bump:
+    # Installed users only get a change when plugin.json's version goes up, so a
+    # PR that changes what ships (the skill or the hooks) must also raise it.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the plugin version was raised
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          manifest=plugins/ccc-minutes-builder/.claude-plugin/plugin.json
+          changed=$(git diff --name-only "$BASE"...HEAD -- skills/ccc-minutes-builder plugins/ccc-minutes-builder/hooks)
+          if [ -z "$changed" ]; then echo "No shipped files changed; no version bump needed."; exit 0; fi
+          old=$(git show "$BASE:$manifest" | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+          new=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$manifest")
+          if [ "$old" = "$new" ]; then
+            echo "::error file=$manifest::The skill or hooks changed but the version is still $old. Raise it in $manifest (installed users won't get the change otherwise), then run python tools/build_portable.py."
+            echo "Changed:"; echo "$changed"; exit 1
+          fi
+          echo "Version raised: $old -> $new"

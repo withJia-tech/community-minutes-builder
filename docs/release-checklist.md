@@ -20,6 +20,9 @@ release commit. Record a URL or command output for each check.
 - [ ] Review README, affiliated organisation disclaimer, third-party notices,
       CONTRIBUTING.md, and security guidance.
 - [ ] Get a human review of the release commit and run all release tests again.
+- [ ] Raise the version in `plugins/ccc-minutes-builder/.claude-plugin/plugin.json`
+      in any PR that changes the skill or the hooks, or installed users never
+      get the change. CI's `version-bump` job fails the PR until you do.
 - [ ] Rebuild the generic version with `python tools/build_portable.py`
       after any change to the skill or its version; CI fails until you do.
 - [ ] Record the reconciliation numbers from `python tools/eval_reconcile.py`
