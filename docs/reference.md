@@ -61,13 +61,13 @@ folder markers in `corpus/`.
 | `tools/eval_reconcile.py` | Reconciliation on 20 labelled scenarios; fails if recall with anchors drops below 100% or a harmless edit raises an alert | CI |
 | Agent evals (`plugins/ccc-minutes-builder/evals/`) | Whether Claude follows the skill: deleted safety concern, missing figure, harmless move, evidence for answers, final with an open comment | A maintainer's machine, before a release (`claude plugin eval`) |
 | `tools/leak_check.py` | Whether output copies 8+ words or a figure from an example (forum file examples, or real minutes in `corpus/exemplars/`) that this meeting's own records don't contain; standing wording is allowed | CI tests; run on drafts during evaluation |
+| `tools/eval_split.py`, `tools/score_heldout.py` | Held-out evaluation on real minutes in `corpus/`: split by committee type and secretariat, unseen committee types run zero-shot; FAIL on any invented figure or leak | Your machine; see `research/heldout-eval.md` |
 | `tools/score_portable_output.py` | Whether a chat assistant's reply kept to the rules: no verdict of its own, no hedged sources, both JSON files present | The committee's checker |
 
 ## Known gaps
 
 - Agent evals have had one smoke run; the shell-based cases have not run yet
   (see `research/agent-eval.md`).
-- The held-out evaluation on unseen committees and secretariats is not built
-  yet. The leak check exists but is not yet run inside it.
+- The held-out evaluation is built but has not been run on real minutes yet.
 - Chat assistants without code execution cannot run the checks; a browser
   checker is on the roadmap.
