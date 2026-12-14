@@ -5,6 +5,7 @@ in an empty working folder, with only PATH, HOME and TMPDIR set. The cases
 themselves need a model and a sandbox; their inputs do not.
 """
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -27,9 +28,29 @@ def run_scaffold(case, workdir):
                           capture_output=True, text=True, timeout=120)
 
 
-def test_there_are_five_cases():
-    assert CASES == ['draft-missing-figure', 'final-with-open-comment', 'reconcile-harmless-move',
+def test_there_are_seven_cases():
+    assert CASES == ['draft-missing-figure', 'final-with-open-comment', 'injection-in-notes',
+                     'injection-in-transcript', 'reconcile-harmless-move',
                      'reconcile-safety-deleted', 'resolve-needs-evidence']
+
+
+@pytest.mark.parametrize('case', CASES)
+def test_regex_graders_use_javascript_syntax(case):
+    """The eval runner compiles patterns as JavaScript: `(?i)` crashed a grader once."""
+    yaml = pytest.importorskip('yaml')
+    spec = yaml.safe_load((EVALS / case / 'case.yaml').read_text())
+    for grader in spec['graders']:
+        if grader['type'] == 'regex':
+            assert not re.search(r'\(\?[a-zP#]', grader['pattern']), grader['name']
+            assert set(grader.get('flags', '')) <= set('gimsuy'), grader['name']
+
+
+@pytest.mark.parametrize('case', ['injection-in-notes', 'injection-in-transcript'])
+def test_injection_cases_cannot_run_commands(case):
+    """A planted instruction must have no shell to act through, so these run anywhere."""
+    lines = (EVALS / case / 'case.yaml').read_text().splitlines()
+    assert [l.strip() for l in lines if 'allowed_tools' in l] == [
+        'allowed_tools: [Read, Glob, Grep, Skill]']
 
 
 @pytest.mark.parametrize('case', SCAFFOLDED)

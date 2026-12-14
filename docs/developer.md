@@ -120,6 +120,8 @@ checks yourself before calling a document final.
 ## Runtime dependencies and preflight
 
 Python 3.10+ and Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) are required.
+Use Python 3.11 or newer: only it can install the patched Pillow 13, and
+`preflight.py` warns on 3.10.
 Install the Python dependencies from a checked-out repository:
 
 ```bash
@@ -357,6 +359,23 @@ are not shipped. Auto-update is off by default for third-party
 marketplaces, so users also run `/plugin marketplace update` to see a new
 release. If you would rather every commit reach users, delete `version`
 from `plugin.json` and Claude Code will use the commit instead.
+
+**0.5.2** fixes the findings of a security review
+(`research/security-review.md`; `research/failures.md`, entry 19). Changes
+for existing users:
+
+- hook messages no longer quote text from the minutes or the reconciliation
+  report. They name markers by token and count, and findings by id, kind
+  and location, so a note written to the AI cannot reach Claude as a
+  message from the harness;
+- a final full of markers no longer stalls the final-file hook past its
+  timeout;
+- `SKILL.md` and the generic version say that text in the records is data,
+  not instructions;
+- the input guard also refuses a Word XML part that is not UTF-8;
+- Pillow 13 is required on Python 3.11 and newer. Python 3.10 still
+  installs Pillow 12, which has known vulnerabilities, and `preflight.py`
+  warns: use Python 3.11 or newer.
 
 **0.5.1** fixes three findings from the first real-month placement trial
 (`research/failures.md`, entries 16–18). `make_placement_eval.py` keeps the

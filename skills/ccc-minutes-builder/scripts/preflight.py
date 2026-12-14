@@ -11,9 +11,12 @@ def main(argv=None):
     parser.add_argument('--render', action='store_true',
                         help='also require LibreOffice for DOCX visual QA')
     args = parser.parse_args(argv)
-    errors = []
+    errors, warnings = [], []
     if sys.version_info < (3, 10):
         errors.append('Python 3.10+ required')
+    elif sys.version_info < (3, 11):
+        warnings.append('Python %d.%d is past end of life and cannot install the patched Pillow '
+                        '(13+); use Python 3.11 or newer' % sys.version_info[:2])
     for distribution in ('lxml', 'Pillow'):
         try:
             version = importlib.metadata.version(distribution)
@@ -30,7 +33,9 @@ def main(argv=None):
         errors.append('missing LibreOffice soffice for visual rendering')
     for problem in errors:
         print('BLOCKER %s' % problem)
-    print('PREFLIGHT: %s' % ('FAIL' if errors else 'PASS'))
+    for warning in warnings:
+        print('WARN    %s' % warning)
+    print('PREFLIGHT: %s' % ('FAIL' if errors else 'PASS WITH WARNINGS' if warnings else 'PASS'))
     return 1 if errors else 0
 
 
