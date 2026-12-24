@@ -7,35 +7,67 @@ and scan() so the same rules also cancel the promotion of a dirty draft and
 keep Claude from ending its turn while an unsafe final remains. It rejects invalid inputs or unverifiable final files; it does not
 replace attendance or source-map audit and does not certify document content.
 
-By default only final*.docx immediately under the hook cwd are checked.
-Set CCC_MINUTES_OUTPUT_DIR to a dedicated output directory when outputs live
-elsewhere. This prevents stale files in unrelated subtrees from blocking work.
+A file counts as a final when its name starts with "final" or has "final" as
+a separate word (Minutes_July_FINAL.docx), in any case; Word's ~$ lock files
+do not. Finals are looked for directly under the hook cwd and anywhere under
+its workspace/ folder, where the project keeps live work, skipping unpacked/
+and hidden folders. Set CCC_MINUTES_OUTPUT_DIR to a dedicated output directory
+when outputs live elsewhere. Other subtrees are not searched, so stale files
+in unrelated folders do not block work.
 
 A final is blocked when it still has unresolved markers or Word comments.
 Once a reconciliation exists (review/reconciliation.json in the same folder),
 a final is also blocked unless that reconciliation was run on this exact file
 and has no unresolved blocking finding.
 """
-import fnmatch
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import input_guard
 
 RECONCILIATION = Path('review') / 'reconciliation.json'
 RESOLUTIONS = Path('review') / 'resolutions.json'
+WORKSPACE = 'workspace'
+SKIP_DIRS = {'unpacked', 'node_modules', '__pycache__'}
+FINAL_WORD = re.compile(r'(?<![a-z])final(?![a-z])')
 
 
 def note(message):
     print('check_final_docx: %s' % message, file=sys.stderr)
 
 
+def is_final_name(name):
+    """True for a .docx whose name marks it as a final: it starts with "final"
+    or has "final" as a separate word. Word lock files (~$...) are not."""
+    name = os.path.basename(str(name)).lower()
+    if not name.endswith('.docx') or name.startswith('~$'):
+        return False
+    stem = name[:-len('.docx')]
+    return stem.startswith('final') or bool(FINAL_WORD.search(stem))
+
+
 def find_finals(directory):
-    """Find only top-level final files; no recursive project-wide traversal."""
-    return sorted(path for path in directory.iterdir() if path.is_file() and
-                  fnmatch.fnmatch(path.name.lower(), 'final*.docx'))
+    """Finals directly in `directory` and anywhere under its workspace/ folder.
+
+    No wider traversal: stale files in unrelated folders must not block work."""
+    found = [path for path in directory.iterdir() if path.is_file() and is_final_name(path.name)]
+    workspace = directory / WORKSPACE
+    if workspace.is_dir() and not workspace.is_symlink():
+        for root, dirs, files in os.walk(workspace):
+            dirs[:] = [d for d in dirs if not d.startswith('.') and d not in SKIP_DIRS]
+            found.extend(Path(root, f) for f in files if is_final_name(f))
+    return sorted(found)
+
+
+def label(target, path):
+    """How a file is named in messages: relative to the output folder."""
+    try:
+        return Path(path).relative_to(target).as_posix()
+    except ValueError:
+        return Path(path).name
 
 
 def output_dir(payload):
@@ -134,7 +166,7 @@ def audit(target, paths, reconcile=True):
         try:
             report = read_reconciliation(target)
         except ValueError as exc:
-            problems.extend((path.name, str(exc)) for path in paths)
+            problems.extend((label(target, path), str(exc)) for path in paths)
         resolutions = read_resolutions(target)
     for path in paths:
         try:
@@ -142,15 +174,16 @@ def audit(target, paths, reconcile=True):
             markers = unresolved_markers(visible_text(path))
             comments = word_comments(path)
         except Exception as exc:
-            problems.append((path.name, 'cannot validate DOCX: %s' % exc))
+            problems.append((label(target, path), 'cannot validate DOCX: %s' % exc))
             continue
         if markers:
-            problems.append((path.name, 'unresolved markers: %s' % ', '.join(markers[:10])))
+            problems.append((label(target, path), 'unresolved markers: %s' % ', '.join(markers[:10])))
         if comments:
-            problems.append((path.name, '%d Word comment(s) still in the file; answer and delete '
-                                        'them before the final' % comments))
+            problems.append((label(target, path), '%d Word comment(s) still in the file; answer '
+                                                  'and delete them before the final' % comments))
         if report is not None:
-            problems.extend((path.name, p) for p in reconciliation_problems(path, report, resolutions))
+            problems.extend((label(target, path), p)
+                            for p in reconciliation_problems(path, report, resolutions))
     return problems
 
 

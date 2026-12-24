@@ -186,14 +186,17 @@ cd skills/ccc-minutes-builder
 python scripts/attendance_audit.py draft.docx \
   --evidence attendance.json --profile committee-profile.json
 
-# Check placeholders, dates, terms, names, titles and document structure
+# Check placeholders, dates, terms, names, titles and document structure.
+# --final fails if a check cannot run; --waive profile|period|previous
+# records an input that does not exist (prints a WAIVED line)
 python scripts/lint_minutes.py draft.docx \
   --previous previous.docx \
   --period January --month February --report-year 2026 \
   --profile committee-profile.json \
   --final
 
-# Require every numbered row to have a confirmed source
+# Require every numbered row to have a confirmed source. A row identical to
+# last month needs a citation starting "carry-forward:" or "standing:"
 python scripts/row_audit.py draft.docx \
   --deck slides.pdf \
   --previous previous.docx \
@@ -282,7 +285,7 @@ each one a block rather than a warning.
 
 | When | Hook event and script | What happens |
 | :- | :- | :- |
-| Before a `cp` or `mv` that would produce `final*.docx` | `PreToolUse` → `check_promote.py` | Exit 2: Claude Code cancels the command, so a dirty draft never becomes a final |
+| Before a `cp` or `mv` that would produce a final | `PreToolUse` → `check_promote.py` | Exit 2: Claude Code cancels the command, so a dirty draft never becomes a final |
 | After any shell command | `PostToolUse` → `check_final_docx.py` | Exit 2: tells Claude straight away that a final on disk is unsafe (the command already ran, so this reports rather than prevents) |
 | When Claude tries to end its turn | `Stop` → `check_stop.py` | `decision: block`: Claude Code refuses to stop and sends Claude back to fix it |
 
@@ -306,10 +309,13 @@ it lets Claude stop, so a broken install cannot trap the session.
 `final.docx` directly is not stopped before it runs; the other two hooks
 catch it.
 
-All three check `final*.docx` in the **current working directory only** by
-default, including mixed-case filenames. Set `CCC_MINUTES_OUTPUT_DIR` to a
-dedicated output folder (absolute path, or relative to the hook's working
-directory) when final files live elsewhere. Drafts are left alone.
+All three treat a `.docx` as a final when its name starts with `final` or
+has `final` as a word (`Minutes_July_FINAL.docx`), in any case; Word's `~$`
+lock files are not finals. They look directly in the current working
+directory and anywhere under its `workspace/` folder, skipping `unpacked/` and
+hidden folders. Set `CCC_MINUTES_OUTPUT_DIR` to a dedicated output folder
+(absolute path, or relative to the hook's working directory) when final files
+live elsewhere. Drafts and other folders are left alone.
 
 These are marker, structure and reconciliation safeguards. They do **not** certify
 attendance, source maps, factual accuracy or committee approval. Always run
@@ -357,6 +363,23 @@ are not shipped. Auto-update is off by default for third-party
 marketplaces, so users also run `/plugin marketplace update` to see a new
 release. If you would rather every commit reach users, delete `version`
 from `plugin.json` and Claude Code will use the commit instead.
+
+**0.6.0** makes the gates fail safe (`research/failures.md`, entry 19): a
+check that cannot run no longer passes. Behaviour changes for existing users:
+
+- `lint_minutes.py --final` fails without `--profile`, `--period` with
+  `--report-year`, and (when the document has images) `--previous`, unless
+  `--waive profile|period|previous` records that the input does not exist.
+  `--period` and `--month` refuse anything that is not a month. A profile
+  person mentioned in the minutes needs titles, and every agency tag in the
+  action column must be in `action_tags`.
+- `row_audit.py` fails without `--previous` (or `--waive previous`), fails a
+  row identical to last month unless its citation starts `carry-forward:` or
+  `standing:`, and fails a citation for a row the draft does not have.
+- `attendance_audit.py` blocks a title in the minutes that neither the
+  evidence nor the approved register confirms.
+- The hooks also check finals under `workspace/` and any `.docx` with
+  `final` as a word in its name.
 
 **0.5.1** fixes three findings from the first real-month placement trial
 (`research/failures.md`, entries 16–18). `make_placement_eval.py` keeps the

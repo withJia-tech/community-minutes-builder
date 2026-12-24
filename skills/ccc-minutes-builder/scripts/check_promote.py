@@ -3,7 +3,8 @@
 
 The usual last step is a copy or rename, such as `cp draft.docx final.docx`.
 This hook reads the Bash command before it runs. When a `cp` or `mv` would
-produce a file named final*.docx, it checks the source with the same rules
+produce a final (a .docx named final*, or with "final" as a word in its
+name, as check_final_docx.is_final_name decides), it checks the source with the same rules
 as check_final_docx.py (markers, Word comments, reconciliation). If the source still carries [TBC] or another marker,
 or cannot be validated, the hook exits 2 and Claude Code cancels the command.
 
@@ -11,7 +12,6 @@ Scope, stated plainly: this only recognises plain cp/mv. A script that writes
 final.docx directly is not caught here; check_final_docx.py reports it after
 the command and check_stop.py stops the turn from ending until it is fixed.
 """
-import fnmatch
 import json
 import os
 import re
@@ -19,7 +19,7 @@ import shlex
 import sys
 from pathlib import Path
 
-from check_final_docx import audit, output_dir
+from check_final_docx import audit, is_final_name, output_dir
 
 PROG = 'check_promote'
 SEPARATORS = re.compile(r'&&|\|\||[;|\n]')
@@ -30,7 +30,7 @@ def note(message):
 
 
 def is_final(name):
-    return fnmatch.fnmatch(os.path.basename(name).lower(), 'final*.docx')
+    return is_final_name(name)
 
 
 def promotions(command, cwd):

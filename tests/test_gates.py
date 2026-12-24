@@ -53,7 +53,7 @@ def test_attendance_wrong_category_and_title_fails(tmp_path):
 
 def test_lint_clean_draft_flags_nothing(docs):
     r = run_script('lint_minutes.py', docs['draft'], '--previous', docs['previous'],
-                   '--profile', PROFILE, '--final')
+                   '--profile', PROFILE, '--period', 'June', '--month', 'July', '--report-year', '2026', '--final')
     assert r.returncode == 0, r.stdout
     assert lines(r) == ['OK     nothing flagged']
 
@@ -211,9 +211,10 @@ def test_failure_3_short_citation_passes_row_audit(tmp_path):
                             'cases around Block 123 had fallen [1].')
     draft = build.build_docx(tmp_path / 'draft.docx', items=items)
 
-    lint = run_script('lint_minutes.py', draft, '--final')
+    lint = run_script('lint_minutes.py', draft, '--profile', PROFILE, '--period', 'June', '--month', 'July', '--report-year', '2026', '--final')
     assert lint.returncode == 0, lint.stdout
-    r = run_script('row_audit.py', draft, '--source-map', SOURCES)
+    previous = build.build_docx(tmp_path / 'previous.docx', items=build.PREVIOUS_ITEMS)
+    r = run_script('row_audit.py', draft, '--previous', previous, '--source-map', SOURCES)
     assert r.returncode == 0, r.stdout
     assert 'OVERALL VERDICT: PASS' in lines(r)
 

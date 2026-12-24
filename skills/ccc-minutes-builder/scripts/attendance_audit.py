@@ -15,6 +15,10 @@ the same wrong name if both were copied from one mistaken source. With
 --profile, names and titles are also checked against the approved register:
 a known misspelling or an unapproved title blocks, and a name the register
 does not know is a warning (PASS WITH WARNINGS).
+
+A title in the minutes must be confirmed by something: the evidence, or the
+approved register when the evidence gives no title. A title neither confirms
+blocks, so an untitled evidence entry cannot let any title through.
 """
 import argparse
 import re
@@ -161,6 +165,23 @@ def register_findings(people, register, aliases):
     return blockers, warnings
 
 
+def unconfirmed_title(person, register):
+    """A blocker when no source confirms the minutes' title for `person`,
+    whose evidence entry gives no title; None when the register confirms it.
+
+    A title the register rejects is already reported by register_findings."""
+    title = clean(person['title'])
+    if register is None:
+        return ('%r has title %r in the minutes, but the evidence gives no title and no '
+                '--profile was given to confirm it' % (person['name'], title))
+    approved = register[0].get(key(person['name']))
+    titles = approved[1] if approved else []
+    if any(key(t) == key(title) for t in titles) or title_conflicts(title, titles):
+        return None
+    return ('%r has title %r in the minutes, but neither the evidence nor the approved '
+            'register confirms it' % (person['name'], title))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('docx')
@@ -209,6 +230,10 @@ def main():
         if want['title'] and clean(got['title']) != want['title']:
             blockers.append('%r has title %r in evidence but %r in minutes' %
                             (want['name'], want['title'], got['title']))
+        elif not want['title'] and clean(got['title']):
+            unconfirmed = unconfirmed_title(got, register)
+            if unconfirmed:
+                blockers.append(unconfirmed)
 
     for person_key, got in actual.items():
         if person_key not in expected:

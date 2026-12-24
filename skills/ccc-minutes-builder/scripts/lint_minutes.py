@@ -2,6 +2,13 @@
 """DOCX structure, terminology, placeholders, recency and formatting gate.
 
 Final mode blocks structural defects, unresolved markers and warnings.
+
+Fail-safe defaults: in final mode a check that cannot run is an ERROR, not a
+silent pass. Without --profile, names, titles and terms cannot be checked;
+without --period and --report-year, stale months cannot; without --previous,
+unchanged table images cannot. Supply the input, or pass --waive with the
+input's name to record that it does not exist (for example, the first meeting
+has no previous minutes). A waiver prints a WAIVED line; it is never silent.
 """
 import argparse
 import hashlib
@@ -12,6 +19,7 @@ import zipfile
 
 from lxml import etree
 from docx_layout import DocumentShapeError, W, load, minutes_rows
+from facts import ACRONYM, NOT_AGENCIES
 import input_guard
 
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -20,6 +28,31 @@ PLACEHOLDERS = [r'\[TBC\]', r'\[time\]', r'\[name[^\]]*\]', r'\[n\]',
                 r'\[to complete\]', r'\[TO BE COMPLETED[^\]]*\]', r'\bTBD\b']
 EDITORIAL_NOTE = r'\[[^\]]{4,}\]'
 NOTE_EXEMPT = r'\[(TBC|time|n)\]'
+WAIVABLE = ('profile', 'period', 'previous')
+
+
+def month_name(value):
+    """The month a --period or --month value names, or ValueError.
+
+    A full name or its first three letters, in any case. Anything else is an
+    error: an unrecognised month must not switch the stale-month check off."""
+    if value is None:
+        return None
+    text = str(value).strip().lower().rstrip('.')
+    for month in MONTHS:
+        if text == month.lower() or (len(text) >= 3 and month.lower().startswith(text)):
+            return month
+    raise ValueError('%r is not a month; use a full month name such as June' % value)
+
+
+def action_agencies(action):
+    """Agency-style tags (acronyms) written in an action cell."""
+    found = []
+    for match in ACRONYM.finditer(action or ''):
+        tag = match.group(0).rstrip('s')
+        if tag not in NOT_AGENCIES and tag not in found:
+            found.append(tag)
+    return found
 
 
 def unresolved_markers(text):
@@ -163,9 +196,13 @@ def main(argv=None):
     ap.add_argument('--report-year', type=int, help='reporting year (required for Dec→Jan detection)')
     ap.add_argument('--profile', help='approved names, terms and titles JSON')
     ap.add_argument('--final', action='store_true')
+    ap.add_argument('--waive', action='append', default=[], choices=WAIVABLE,
+                    help='record that an input does not exist, so its check is skipped '
+                         'visibly instead of failing the final (repeatable)')
     a = ap.parse_args(argv)
 
     try:
+        a.period, a.month = month_name(a.period), month_name(a.month)
         root = load(a.docx)
         body_rows = minutes_rows(root)
         full = visible_text(a.docx)
@@ -174,7 +211,27 @@ def main(argv=None):
     except (DocumentShapeError, OSError, ValueError, json.JSONDecodeError) as exc:
         print('ERROR  %s' % exc)
         return 1
-    errors, warnings, notes = [], [], []
+    errors, warnings, notes, waived = [], [], [], []
+
+    def cannot_check(message, waiver):
+        """A check that could not run: an error in final mode unless waived."""
+        if waiver in a.waive:
+            waived.append(message)
+        elif a.final:
+            errors.append('%s; supply it, or pass --waive %s to record why it does not '
+                          'exist' % (message, waiver))
+        else:
+            notes.append('not checked: %s' % message)
+
+    if not a.profile:
+        cannot_check('no --profile, so names, titles and approved terms were not checked',
+                     'profile')
+    if not a.period:
+        cannot_check('no --period, so months carried forward from earlier reports were '
+                     'not checked', 'period')
+    elif a.report_year is None:
+        cannot_check('no --report-year, so a month from an earlier year (December data in '
+                     'a January report) cannot be caught', 'period')
 
     # A comment is an open question or a review finding. Nothing unresolved
     # may reach the Chairman, so a final file must carry none.
@@ -223,7 +280,11 @@ def main(argv=None):
                 msg = 'unapproved name spelling %r; canonical name is %r' % (alias, name)
                 (errors if a.final else warnings).append(msg)
         first = _first_body_mention(body_rows, name)
-        if first and titles and not _title_near_mention(first[1], first[2], titles):
+        if first and not [t for t in titles if str(t).strip()]:
+            msg = ('%r appears in minutes row %s but the profile lists no approved titles, '
+                   'so the title beside the name cannot be checked' % (name, first[0]))
+            (errors if a.final else warnings).append(msg)
+        elif first and not _title_near_mention(first[1], first[2], titles):
             msg = '%r first appears in minutes row %s without an approved title (%s)' % (
                 name, first[0], ', '.join(map(str, titles)))
             (errors if a.final else warnings).append(msg)
@@ -242,13 +303,26 @@ def main(argv=None):
                 'row %s says "as at %s" — confirm the date moved' %
                 (item.number, m.group(1).strip()))
 
-    # action column tags naming an agency absent from the row. The agencies
-    # differ by committee, so the list comes from the profile; with no
-    # profile entry nothing is checked.
+    # Action-column tags. The agencies differ by committee, so the approved
+    # list comes from the profile. A tag the profile does not list cannot be
+    # checked, so it is reported rather than passed.
     action_tags = profile.get('action_tags', [])
     if not isinstance(action_tags, list):
         errors.append('profile action_tags must be a list')
         action_tags = []
+    written = [(item.number, tag) for item in body_rows for tag in action_agencies(item.action)]
+    if written and a.profile and 'action_tags' not in profile:
+        msg = ('the action column names agencies (%s) but the profile has no action_tags '
+               'list, so carried-over tags cannot be checked' %
+               ', '.join(sorted({tag for _, tag in written})))
+        (errors if a.final else warnings).append(msg)
+    elif a.profile:
+        listed = {str(tag) for tag in action_tags}
+        for number, tag in written:
+            if tag not in listed:
+                msg = ('row %s action column has %s, which is not in the profile\'s '
+                       'action_tags; add it if it is a real agency tag' % (number, tag))
+                (errors if a.final else warnings).append(msg)
     action_pattern = (r'\b(%s)\b' % '|'.join(
         re.escape(str(tag)) for tag in action_tags if str(tag))) if action_tags else None
     for item in body_rows:
@@ -258,7 +332,12 @@ def main(argv=None):
                                 'does not mention %s — likely carried over' %
                                 (item.number, tag, tag))
 
-    if a.previous:
+    if not a.previous:
+        images = len(media(a.docx))
+        if images:
+            cannot_check('the document has %d embedded image(s) and no --previous, so '
+                         'tables carried over unchanged cannot be caught' % images, 'previous')
+    else:
         try:
             before, now = media(a.previous), media(a.docx)
         except (OSError, zipfile.BadZipFile) as exc:
@@ -275,10 +354,11 @@ def main(argv=None):
         warnings.append('top-level numbering is %s — expected %s' %
                         (', '.join(top_levels), ', '.join(expected)))
 
-    for label, entries in (('ERROR', errors), ('WARN', warnings), ('NOTE', notes)):
+    for label, entries in (('ERROR', errors), ('WARN', warnings), ('NOTE', notes),
+                           ('WAIVED', waived)):
         for entry in entries:
             print('%-6s %s' % (label, entry))
-    if not (errors or warnings or notes):
+    if not (errors or warnings or notes or waived):
         print('OK     nothing flagged')
     return 1 if errors or (a.final and warnings) else 0
 

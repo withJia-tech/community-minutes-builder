@@ -333,3 +333,67 @@ accounts for 10 of the 18 hand-backs.
 - **Pinned by.** `tests/test_place.py`:
   `test_failure_18_a_refund_case_has_a_standing_header` (regression) and
   `test_failure_18_true_positive_a_refund_without_its_amount_is_insufficient`.
+
+## 19. Gates passed what they could not check (synthetic)
+
+`lint_minutes.py`, `row_audit.py`, `attendance_audit.py`,
+`check_final_docx.py` and `check_promote.py`
+
+- **Symptom.** Found by a fail-safe audit, not in use. Each check was fed
+  missing, ambiguous and malformed inputs; 15 of them still exited 0. The
+  final linter printed "OK nothing flagged" with no `--profile`, no
+  `--period`, an unrecognised `--period Jun`, no `--report-year` across a year
+  boundary, or table images and no `--previous`. It passed a name the profile
+  listed without titles, and action-column tags the profile did not list.
+  The row audit passed with no `--previous`, passed a row identical to last
+  month, and only warned about citations for rows the draft lacked. The
+  attendance audit accepted any title when the evidence gave none. The hooks
+  missed a final saved in `workspace/` (where `SECURITY.md` says live work
+  goes) and one named `Minutes_July_FINAL.docx`.
+- **Root cause.** The checks were written as exclusion lists: each looked
+  for known-bad patterns and passed everything else, and a check that could
+  not run reported nothing to flag. Saltzer and Schroeder (1975) state the
+  opposite default: "Base access decisions on permission rather than
+  exclusion."
+- **Smallest fix.** In `--final` mode a check that cannot run is an ERROR
+  naming the missing input; `--waive profile|period|previous` records an
+  input that genuinely does not exist and prints a `WAIVED` line. Draft mode
+  notes each unchecked item instead of staying silent. `--period` and
+  `--month` accept a month name or its first three letters and refuse
+  anything else. A profile person mentioned in the minutes needs titles, and
+  every agency tag in the action column must be in `action_tags`. The row
+  audit requires `--previous` (or `--waive previous`), fails an identical
+  row unless its citation starts `carry-forward:` or `standing:`, and fails
+  a citation for a missing row. The attendance audit blocks a title that
+  neither the evidence nor the approved register confirms. The hooks share
+  one `is_final_name` (starts with "final", or "final" as a word; Word `~$`
+  lock files excluded) and also search `workspace/`, skipping `unpacked/`
+  and hidden folders.
+- **Pinned by.** `tests/test_fail_safe.py`. All 18 regression tests failed
+  before the fix: `test_final_without_profile_blocks`,
+  `test_waived_profile_is_recorded_not_silent`,
+  `test_profile_person_without_titles_blocks_final`,
+  `test_final_without_period_blocks`, `test_waived_period_is_recorded`,
+  `test_unrecognised_period_is_an_error_not_a_silent_skip`,
+  `test_abbreviated_period_is_read_as_the_month`,
+  `test_final_period_without_report_year_blocks`,
+  `test_images_without_previous_block_final`,
+  `test_action_column_without_tag_list_blocks_final`,
+  `test_unlisted_action_tag_blocks_final`,
+  `test_title_confirmed_by_nothing_blocks`,
+  `test_row_audit_without_previous_blocks`,
+  `test_row_identical_to_last_month_blocks_unless_marked`,
+  `test_source_map_for_rows_not_in_the_draft_blocks`,
+  `test_final_saved_in_workspace_is_checked`,
+  `test_final_as_a_word_in_the_name_is_checked`,
+  `test_promote_hook_uses_the_same_final_names`. True positives (complete,
+  valid inputs still pass): `test_complete_inputs_still_pass`,
+  `test_no_images_means_previous_is_not_needed`,
+  `test_register_title_confirms_an_untitled_evidence_entry`,
+  `test_unpacked_folder_inside_workspace_is_still_skipped`,
+  `test_word_lock_files_and_drafts_are_not_finals`. Eight existing tests
+  were updated to pass the inputs a secretary supplies; none of their
+  assertions changed. The shared `row-sources.json` fixture now marks row 1
+  `standing:`. Still open by design: `check_promote.py` allows a command
+  whose hook input it cannot read, and `check_stop.py` lets Claude stop if
+  the gate itself cannot run, so a broken install cannot trap a session.

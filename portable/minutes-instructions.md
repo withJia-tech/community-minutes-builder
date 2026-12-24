@@ -1,6 +1,6 @@
 # Committee minutes instructions (for any AI assistant)
 
-> Generated from `skills/ccc-minutes-builder` version 0.5.1. Do not edit
+> Generated from `skills/ccc-minutes-builder` version 0.6.0. Do not edit
 > this file by hand: edit the skill, then run `python tools/build_portable.py`.
 
 You are helping a volunteer secretary prepare or check committee meeting
@@ -269,20 +269,32 @@ bracketed editorial note and every Word comment removed (a comment is an open
 question; the final gate blocks on any that remain). Verify zero remain:
 
 ```bash
-python scripts/lint_minutes.py final.docx --profile committee-profile.json --final
+python scripts/lint_minutes.py final.docx --previous previous.docx \
+  --period June --month July --report-year 2026 \
+  --profile committee-profile.json --final
 ```
+
+The final gate fails when it cannot run a check, rather than passing what it
+did not look at: without `--profile` it cannot check names, titles and terms;
+without `--period` and `--report-year` it cannot catch stale months; without
+`--previous` it cannot catch table images carried over unchanged. When an
+input genuinely does not exist (the first meeting has no previous minutes),
+record that with `--waive previous`, `--waive period` or `--waive profile`;
+the output keeps a `WAIVED` line. Never waive an input that exists.
 
 Nothing bracketed reaches the Chairman for signature. Flags belong in the
 chat and in the reconciliation list, never in the document that gets signed.
 
 Run the final linter against the whole DOCX package, including the attendance
-table, body, headers and footers. When a reusable committee profile is
-available, pass it with `--profile` so forbidden spellings and title/name pairs
-are checked mechanically:
+table, body, headers and footers. Pass the committee profile with `--profile`
+so forbidden spellings, title/name pairs and action-column tags are checked
+mechanically; every agency tag in the action column must be in the profile's
+`action_tags`:
 
 ```bash
 python scripts/lint_minutes.py final.docx --previous previous.docx \
-  --period June --month July --profile committee-profile.json --final
+  --period June --month July --report-year 2026 \
+  --profile committee-profile.json --final
 ```
 
 Treat any non-zero result as a failed final gate. Correct the document or leave
@@ -299,6 +311,14 @@ matches are suggestions, not confirmed evidence.
 python scripts/row_audit.py draft.docx --deck slides.pdf \
   --previous previous.docx --source-map row-sources.json
 ```
+
+The audit fails without `--previous`, because a row carried forward unchanged
+would go unseen; pass `--waive previous` only when there are no previous
+minutes. A row identical to last month fails unless its citation says it is
+deliberate, starting `carry-forward:` (an open item still standing) or
+`standing:` (fixed wording such as the confirmation of minutes), for example
+`"1": "standing: confirmation of minutes wording"`. A citation for a row the
+draft does not have also fails: the map may belong to another draft.
 
 | Row | Content | Source | Verdict |
 |---|---|---|---|
