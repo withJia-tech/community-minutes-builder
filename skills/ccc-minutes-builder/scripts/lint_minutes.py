@@ -22,16 +22,48 @@ EDITORIAL_NOTE = r'\[[^\]]{4,}\]'
 NOTE_EXEMPT = r'\[(TBC|time|n)\]'
 
 
+FIXED_MARKERS = ('[TBC]', '[TIME]', '[N]', '[TO COMPLETE]', 'TBD')
+
+
 def unresolved_markers(text):
+    """Every placeholder or bracketed note, outermost only, in document order.
+
+    One sorted sweep, so the time grows with the number of markers rather
+    than its square: a file packed with markers cannot stall the hooks past
+    their timeout (failure 15)."""
     spans = set()
     for pat in PLACEHOLDERS:
         spans.update(m.span() for m in re.finditer(pat, text, re.I))
     for match in re.finditer(EDITORIAL_NOTE, text):
         if not re.match(NOTE_EXEMPT, match.group(0), re.I):
             spans.add(match.span())
-    outer = [s for s in spans if not any(
-        o != s and o[0] <= s[0] and s[1] <= o[1] for o in spans)]
-    return [text[a:b] for a, b in sorted(outer)]
+    outer, reach = [], -1
+    # Earliest start first; for equal starts the longest first, so a span is
+    # inside an earlier one exactly when it ends at or before the furthest end so far.
+    for start, end in sorted(spans, key=lambda s: (s[0], -s[1])):
+        if end > reach:
+            outer.append((start, end))
+            reach = end
+    return [text[a:b] for a, b in outer]
+
+
+def marker_summary(markers):
+    """Describe markers without quoting free text from the document.
+
+    Hook messages reach Claude through a channel it trusts, so they name
+    only the fixed placeholder tokens and count bracketed notes; the text of
+    a note is never repeated there (failure 15)."""
+    fixed, notes = {}, 0
+    for marker in markers:
+        token = marker.upper()
+        if token in FIXED_MARKERS:
+            fixed[token] = fixed.get(token, 0) + 1
+        else:
+            notes += 1
+    parts = ['%s x%d' % (token, n) if n > 1 else token for token, n in fixed.items()]
+    if notes:
+        parts.append('%d bracketed note(s), not quoted here: open the file to read them' % notes)
+    return ', '.join(parts)
 
 
 def visible_text(path):

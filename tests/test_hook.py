@@ -35,7 +35,9 @@ def test_final_in_subfolder_with_mixed_case_name_blocks(tmp_path):
                      items=items_with('4', 'Proposed by [name of proposer].'))
     r = run_hook(tmp_path, output_dir=tmp_path / 'july')
     assert r.returncode == 2, r.stderr
-    assert '[name of proposer]' in r.stderr
+    # Free text inside a marker is never quoted back to Claude (failure 15).
+    assert 'unresolved markers: 1 bracketed note(s)' in r.stderr
+    assert 'name of proposer' not in r.stderr
 
 
 def test_clean_final_passes(tmp_path):

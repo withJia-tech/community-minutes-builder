@@ -24,6 +24,7 @@ already catches it and reports a failure rather than a traceback.
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import zipfile
 
@@ -39,6 +40,21 @@ MAX_IMAGE_PIXELS = 60_000_000
 
 class InputRefused(OSError):
     """The file failed a first-round check and was not opened further."""
+
+
+LABEL_CHARS = re.compile(r'[^A-Za-z0-9 ._()/-]')
+XML_ENCODING = re.compile(rb'\A(?:\xef\xbb\xbf)?\s*<\?xml[^>]*?encoding\s*=\s*["\']([A-Za-z0-9._-]+)')
+
+
+def safe_label(value, limit=40):
+    """A short, single-line label that is safe to put in a hook message.
+
+    Hook messages reach Claude through a channel it trusts more than a file's
+    contents, so anything taken from a document or a report (a file name, a
+    finding's kind or row) is cut to plain characters and a few words. Free
+    text from a document is never put in a hook message at all (failure 15)."""
+    text = ' '.join(LABEL_CHARS.sub(' ', str(value)).split())
+    return text if len(text) <= limit else text[:limit].rstrip() + '...'
 
 
 def _refuse(path, why):
@@ -96,6 +112,14 @@ def check_docx(path):
             for info in infos:
                 if info.filename.lower().endswith(('.xml', '.rels')):
                     data = archive.read(info.filename)
+                    # The DOCTYPE search below reads bytes as UTF-8; in UTF-16 or
+                    # another encoding a DOCTYPE would slip past it (failure 15).
+                    # Word always writes UTF-8, so anything else is refused.
+                    declared = XML_ENCODING.match(data)
+                    if (data[:2] in (b'\xff\xfe', b'\xfe\xff') or b'\x00' in data or
+                            (declared and declared.group(1).lower() not in (b'utf-8', b'utf8'))):
+                        _refuse(path, 'part %r is not UTF-8 text, which Word always writes '
+                                '(it declares another encoding or holds UTF-16 bytes)' % info.filename)
                     if b'<!DOCTYPE' in data or b'<!ENTITY' in data:
                         _refuse(path, 'part %r declares a DOCTYPE or entity, '
                                 'which Word never writes' % info.filename)
