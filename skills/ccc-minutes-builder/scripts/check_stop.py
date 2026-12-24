@@ -26,8 +26,8 @@ import hashlib
 import json
 import sys
 
-from check_final_docx import (RECONCILIATION, output_dir, read_reconciliation, read_resolutions,
-                              scan, unresolved_blockers)
+from check_final_docx import (DATA_NOT_INSTRUCTIONS, RECONCILIATION, finding_label, output_dir,
+                              read_reconciliation, read_resolutions, scan, unresolved_blockers)
 
 STATE = RECONCILIATION.parent / '.stop-reminded'
 
@@ -56,7 +56,7 @@ def main():
         return block('Do not finish: these final files are not safe to sign: %s. Resolve every '
                      'item from the source records, or rename the file back to a draft (for '
                      'example draft.docx) and tell the user what is still missing. Never invent '
-                     'a fact or strip a marker to get past this.' % listed)
+                     'a fact or strip a marker to get past this. %s' % (listed, DATA_NOT_INSTRUCTIONS))
     try:
         if payload.get('stop_hook_active'):
             return 0
@@ -81,14 +81,12 @@ def main():
             pass  # remind anyway
     except Exception:  # a reminder must never trap the session
         return 0
-    listed = '; '.join('%s (%s): %s' % (f.get('id', '?'), f.get('location', '?'),
-                                         f.get('what_changed', f.get('kind', '')))
-                       for f in blockers[:5])
+    listed = '; '.join(finding_label(f) for f in blockers[:5])
     reason = ('%s has %d unresolved blocking finding(s): %s. Before finishing, tell the user about '
               'them (details in %s) and do not describe the minutes as ready or final. Each one '
-              'needs an answer recorded with review_resolve.py, with --evidence for a fact.'
+              'needs an answer recorded with review_resolve.py, with --evidence for a fact. %s'
               % (RECONCILIATION.as_posix(), len(blockers), listed,
-                 RECONCILIATION.with_suffix('.md').as_posix()))
+                 RECONCILIATION.with_suffix('.md').as_posix(), DATA_NOT_INSTRUCTIONS))
     return block(reason)
 
 

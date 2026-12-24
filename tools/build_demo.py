@@ -14,6 +14,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import zipfile
 
@@ -29,12 +30,30 @@ PLUGIN_JSON = REPO / 'plugins' / 'ccc-minutes-builder' / '.claude-plugin' / 'plu
 PORTABLE = REPO / 'portable' / 'minutes-instructions.md'
 
 
+def skill_files():
+    """The skill's git-tracked files, and nothing else.
+
+    A folder on disk can hold git-ignored local files (a real committee
+    profile, unpacked minutes in workspace/). Only what git tracks may reach
+    a public download (failure 15), and symbolic links are never followed."""
+    try:
+        listed = subprocess.run(['git', 'ls-files', '-z', '--', str(SKILL.relative_to(REPO))],
+                                cwd=REPO, capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError('cannot list the skill\'s tracked files (%s); build the site from a git '
+                         'checkout' % exc)
+    paths = [REPO / name for name in listed.decode('utf-8').split('\0') if name]
+    paths = [p for p in paths if p.is_file() and not p.is_symlink()]
+    if not paths:
+        raise ValueError('no tracked skill files found; build the site from a git checkout')
+    return sorted(paths)
+
+
 def _skill_zip(dest):
     """Zip the skill with a top-level ccc-minutes-builder/ folder, as the Claude app expects."""
     with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for path in sorted(SKILL.rglob('*')):
-            if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc':
-                zf.write(path, Path(SKILL.name) / path.relative_to(SKILL))
+        for path in skill_files():
+            zf.write(path, Path(SKILL.name) / path.relative_to(SKILL))
 
 
 def _previous_build(folder):

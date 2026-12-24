@@ -20,6 +20,12 @@ release commit. Record a URL or command output for each check.
 - [ ] Review README, affiliated organisation disclaimer, third-party notices,
       CONTRIBUTING.md, and security guidance.
 - [ ] Get a human review of the release commit and run all release tests again.
+- [ ] Run `python -m pip_audit -r requirements.txt` on Python 3.11 or newer
+      and record "No known vulnerabilities found", or the advisories you
+      accept and why.
+- [ ] Run `python -m pytest tests/test_security.py tests/test_input_guard.py`
+      and re-read `research/security-review.md` if a hook, a script that
+      opens files, a workflow or the demo changed.
 - [ ] Rebuild the generic version with `python tools/build_portable.py`
       after any change to the skill or its version; CI fails until you do.
 - [ ] Record the reconciliation numbers from `python tools/eval_reconcile.py`

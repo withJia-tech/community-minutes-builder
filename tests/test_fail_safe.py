@@ -1,7 +1,7 @@
 """Fail-safe defaults: when a gate cannot establish that its input is good, it says no.
 
 Saltzer and Schroeder (1975): "Base access decisions on permission rather than
-exclusion." The October 2026 fail-safe audit (research/failures.md, entry 19)
+exclusion." The October 2026 fail-safe audit (research/failures.md, entry 20)
 fed missing, ambiguous and malformed inputs to every check and found 15 cases
 where a gate still exited 0. Each is pinned here by a regression test (it now
 blocks, or says plainly that it did not run) and a true-positive test (a
