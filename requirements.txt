@@ -1,5 +1,5 @@
 # Supported runtime dependencies, for Python 3.11+ (3.10 still installs; see below)
-lxml>=5.0,<7
+lxml>=6.2.1,<7
 # Pillow 13 fixes 42 known vulnerabilities in 12.x and earlier, and needs Python 3.11+.
 Pillow>=13.0,<14; python_version >= "3.11"
 # Python 3.10 reached end of life in October 2026 and no patched Pillow exists for it;
