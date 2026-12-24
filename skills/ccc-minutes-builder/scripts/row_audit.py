@@ -3,6 +3,12 @@
 
 Keyword matching is for discovery only. A proposed deck slide never satisfies
 this gate: a citation must be explicitly entered in --source-map by a reviewer.
+
+Fail-safe defaults: without --previous, rows carried forward unchanged cannot
+be detected, so the audit fails unless --waive previous records that there are
+no previous minutes. A row identical to last month fails unless its citation
+starts "carry-forward:" or "standing:", and a citation for a row the draft does
+not have fails, because the map may belong to another draft.
 """
 import argparse
 import json
@@ -14,6 +20,7 @@ from docx_layout import DocumentShapeError, read_rows
 from lint_minutes import unresolved_markers
 import input_guard
 
+DELIBERATE_REPEAT = re.compile(r'^\s*(carry-forward|standing)\s*:', re.I)
 STOP = set('''the a an and or of to in for on at with by from is are was were
 be been this that these those as it its their his her they he she we our
 please refer more information slide deck report update shared presented
@@ -77,6 +84,9 @@ def main(argv=None):
     parser.add_argument('--deck', help='meeting slide deck PDF')
     parser.add_argument('--previous', help='previous approved minutes')
     parser.add_argument('--source-map', help='JSON mapping row numbers to confirmed citations')
+    parser.add_argument('--waive', action='append', default=[], choices=['previous'],
+                        help='record that there are no previous minutes (for example the '
+                             'first meeting), so the carry-forward check is skipped visibly')
     args = parser.parse_args(argv)
     try:
         current_rows = rows(args.docx)
@@ -90,7 +100,14 @@ def main(argv=None):
         print('BLOCKER  %s' % exc)
         return 1
 
-    blockers, warnings = [], []
+    blockers, warnings, waived = [], [], []
+    if not args.previous:
+        message = 'no --previous, so rows carried forward unchanged from last month cannot be detected'
+        if 'previous' in args.waive:
+            waived.append(message)
+        else:
+            blockers.append(message + '; supply the previous minutes, or pass --waive previous '
+                            'if there are none')
     seen_rows = set()
     print('| Row | Content (start) | Suggested source (not evidence) | Confirmed source | Signal |')
     print('|---|---|---|---|---|')
@@ -111,6 +128,10 @@ def main(argv=None):
             signals.append('has embedded image — confirm current reporting period')
         if previous.get(num, '').strip() == content.strip() and content.strip() and num in previous:
             signals.append('**identical to last month**')
+            if not DELIBERATE_REPEAT.match(source):
+                blockers.append('row %s is identical to last month; if that is deliberate, start '
+                                'its citation in --source-map with "carry-forward:" or '
+                                '"standing:"' % num)
         markers = unresolved_markers(content)
         if markers:
             signals.append('unresolved marker')
@@ -141,15 +162,18 @@ def main(argv=None):
         print()
     unused = sorted(set(confirmed) - seen_rows)
     if unused:
-        warnings.append('source map contains rows absent from the draft: %s' % ', '.join(unused))
+        blockers.append('source map cites row(s) %s that the draft does not have; the map may '
+                        'belong to another draft' % ', '.join(unused))
     print('Automated suggestions are not citations. Review current evidence and '
           'enter each confirmed citation in --source-map.')
-    verdict = 'FAIL' if blockers else ('PASS WITH WARNINGS' if warnings else 'PASS')
+    verdict = 'FAIL' if blockers else ('PASS WITH WARNINGS' if warnings or waived else 'PASS')
     print('\nOVERALL VERDICT: %s' % verdict)
     for item in blockers:
         print('BLOCKER  %s' % item)
     for item in warnings:
         print('WARN     %s' % item)
+    for item in waived:
+        print('WAIVED   %s' % item)
     return 1 if blockers else 0
 
 

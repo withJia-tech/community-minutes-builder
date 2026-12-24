@@ -37,9 +37,10 @@ def test_empty_document_fails_both_linter_and_row_audit(tmp_path):
     source = build.build_docx(tmp_path / 'source.docx')
     empty = _remove_tables(source, tmp_path / 'empty.docx')
     lint = run_script('lint_minutes.py', empty, '--final')
-    audit = run_script('row_audit.py', empty, '--source-map', SOURCES)
+    audit = run_script('row_audit.py', empty, '--source-map', SOURCES, '--waive', 'previous')
     assert lint.returncode == 1 and 'expected an attendance table' in lint.stdout
     assert audit.returncode == 1 and 'OVERALL VERDICT: FAIL' in audit.stdout
+    assert 'expected an attendance table' in audit.stdout
     assert 'Traceback' not in audit.stderr
 
 
@@ -70,13 +71,14 @@ def test_first_body_title_missing_is_blocker_even_if_roster_has_titles(tmp_path)
     items[0] = ('1', 'Confirmation. Alice Lim presented the agenda.', '')
     items[2] = ('3', "Chairman's Report. Mdm Alice Lim spoke.", '')
     file = build.build_docx(tmp_path / 'no-title.docx', items=items)
-    final = run_script('lint_minutes.py', file, '--profile', PROFILE, '--final')
+    final = run_script('lint_minutes.py', file, '--profile', PROFILE, '--period', 'June', '--month', 'July', '--report-year', '2026', '--final')
     assert final.returncode == 1
     assert "'Alice Lim' first appears in minutes row 1 without an approved title" in final.stdout
     fixed_items = list(items)
     fixed_items[0] = ('1', 'Confirmation. Chairman Alice Lim presented the agenda.', '')
     fixed = build.build_docx(tmp_path / 'fixed.docx', items=fixed_items)
-    assert run_script('lint_minutes.py', fixed, '--profile', PROFILE, '--final').returncode == 0
+    assert run_script('lint_minutes.py', fixed, '--profile', PROFILE, '--period', 'June', '--month', 'July', '--report-year', '2026', 
+                      '--final').returncode == 0
 
 
 def test_split_runs_are_reconstructed_for_placeholders_and_titles(tmp_path):
@@ -119,10 +121,11 @@ def test_python_docx_generated_table_passes(tmp_path):
     document = _make_word_compatible_doc()
     file = tmp_path / 'created-with-python-docx.docx'
     document.save(file)
-    lint = run_script('lint_minutes.py', file, '--profile', PROFILE, '--final')
+    lint = run_script('lint_minutes.py', file, '--profile', PROFILE, '--period', 'June', '--month', 'July', '--report-year', '2026', '--final')
     assert lint.returncode == 0, lint.stdout
     sources = write_json(tmp_path / 'sources.json', {'1': 'Reviewed secretary notes'})
-    assert run_script('row_audit.py', file, '--source-map', sources).returncode == 0
+    assert run_script('row_audit.py', file, '--source-map', sources,
+                      '--waive', 'previous').returncode == 0
 
 
 def test_nested_table_does_not_change_detected_minutes_table(tmp_path):
@@ -131,7 +134,8 @@ def test_nested_table_does_not_change_detected_minutes_table(tmp_path):
     nested.cell(0, 0).text = 'attachment reviewed'
     file = tmp_path / 'nested.docx'
     document.save(file)
-    audit = run_script('row_audit.py', file, '--source-map', write_json(tmp_path / 'map.json', {'1': 'Reviewed minutes evidence'}))
+    audit = run_script('row_audit.py', file, '--waive', 'previous', '--source-map',
+                       write_json(tmp_path / 'map.json', {'1': 'Reviewed minutes evidence'}))
     assert audit.returncode == 0, audit.stdout
     lint = run_script('lint_minutes.py', file, '--profile', PROFILE)
     assert 'expected an attendance table' not in lint.stdout
@@ -178,7 +182,8 @@ def test_unconfirmed_deck_suggestion_still_blocks(tmp_path):
     confirmed = write_json(tmp_path / 'map.json', {
         '1': 'Secretary notes', '3': 'Secretary notes', '4': 'Secretary notes'
     })
-    r = run_script('row_audit.py', doc, '--deck', deck, '--source-map', confirmed)
+    r = run_script('row_audit.py', doc, '--deck', deck, '--source-map', confirmed,
+                   '--waive', 'previous')
     assert r.returncode == 1, r.stdout
     assert '| Deck slide 1 | **UNCONFIRMED** |' in r.stdout
     assert 'BLOCKER  row 2 has no confirmed source' in r.stdout
@@ -186,7 +191,8 @@ def test_unconfirmed_deck_suggestion_still_blocks(tmp_path):
         '1': 'Secretary notes', '2': 'Reviewer confirmed deck slide 1',
         '3': 'Secretary notes', '4': 'Secretary notes'
     })
-    fixed = run_script('row_audit.py', doc, '--deck', deck, '--source-map', confirmed)
+    fixed = run_script('row_audit.py', doc, '--deck', deck, '--source-map', confirmed,
+                       '--waive', 'previous')
     assert fixed.returncode == 0, fixed.stdout
 
 

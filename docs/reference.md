@@ -33,7 +33,9 @@ unknown is `[TBC]` and asked; gated items (proposer and seconder, times,
 uncertain names, recording consent) are always asked; filenames are never
 trusted; an unknown or ambiguous committee gets a question.
 
-**Checks the scripts run** (non-zero exit blocks a final):
+**Checks the scripts run** (non-zero exit blocks a final). A check that
+cannot run fails instead of passing; `--waive` records an input that does
+not exist:
 
 | Script | Checks |
 |---|---|
@@ -44,7 +46,8 @@ trusted; an unknown or ambiguous committee gets a question.
 | `reconcile_docx.py`, `review_resolve.py` | What the secretary changed in Word; answers to facts need evidence |
 
 **Hooks** (Claude Code only): `check_promote.py` refuses to copy or move a
-dirty draft to `final*.docx`; `check_final_docx.py` blocks a final with
+dirty draft to a final; `check_final_docx.py` blocks a final (in the
+working folder or under `workspace/`) with
 markers, comments or open findings; `check_stop.py` stops Claude ending its
 turn while a final is unsafe.
 

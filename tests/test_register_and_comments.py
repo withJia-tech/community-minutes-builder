@@ -90,7 +90,7 @@ def _with_comment(docs, tmp_path):
 def test_final_with_a_word_comment_blocks(docs, tmp_path):
     commented = _with_comment(docs, tmp_path)
     r = run_script('lint_minutes.py', commented, '--previous', docs['previous'],
-                   '--profile', PROFILE, '--final')
+                   '--profile', PROFILE, '--period', 'June', '--month', 'July', '--report-year', '2026', '--final')
     assert r.returncode == 1, r.stdout
     assert lines(r) == ['ERROR  document still has 1 Word comment(s); answer each one, record '
                         'the answer, and delete the comments before the final']
@@ -98,6 +98,7 @@ def test_final_with_a_word_comment_blocks(docs, tmp_path):
 
 def test_draft_with_a_word_comment_only_notes_it(docs, tmp_path):
     commented = _with_comment(docs, tmp_path)
-    r = run_script('lint_minutes.py', commented, '--previous', docs['previous'], '--profile', PROFILE)
+    r = run_script('lint_minutes.py', commented, '--previous', docs['previous'], '--profile', PROFILE,
+                   '--period', 'June', '--month', 'July', '--report-year', '2026')
     assert r.returncode == 0, r.stdout
     assert lines(r) == ['NOTE   document has 1 open Word comment(s)']
